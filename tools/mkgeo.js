@@ -21,14 +21,14 @@ function clipRing(ring,b){ // Sutherland-Hodgman against lon/lat box
   for(const [inside,isect] of edges){const inp=out;out=[];if(!inp.length)break;let S=inp[inp.length-1];for(const E of inp){if(inside(E)){if(!inside(S))out.push(isect(S,E));out.push(E);}else if(inside(S))out.push(isect(S,E));S=E;}}
   return out;
 }
-function make(keys,padF){
+function make(keys,padF,off=[0,0]){ // off:整張圖往右、往下移幾格(route.shift)
   const pts=keys.map(k=>T.places[k]);
   let x0=Math.min(...pts.map(p=>p.lo)),x1=Math.max(...pts.map(p=>p.lo)),y0=Math.min(...pts.map(p=>p.la)),y1=Math.max(...pts.map(p=>p.la));
   const kx=Math.cos((y0+y1)/2*Math.PI/180);
   let w=Math.max((x1-x0)*kx,.012),h=Math.max(y1-y0,.008);
   const pad=padF;w*=1+2*pad;h*=1+2*pad;
   const s=Math.min(W/w,H/h);const cx=(x0+x1)/2,cy=(y0+y1)/2;
-  const lon0=cx-(W/s)/kx/2,lat0=cy+(H/s)/2;
+  const lon0=cx-(W/s)/kx/2-off[0]/s/kx,lat0=cy+(H/s)/2+off[1]/s;
   const t=[+lon0.toFixed(5),+lat0.toFixed(5),+kx.toFixed(5),+s.toFixed(3)];
   const box={x0:lon0-.02,x1:lon0+(W/s)/kx+.02,y0:lat0-H/s-.02,y1:lat0+.02};
   let d='';
@@ -38,7 +38,7 @@ function make(keys,padF){
   return {t,p:d};
 }
 const G={};
-T.days.forEach(d=>{G[d.id]=make(d.route.nodes.map(n=>n.p),d.id==='d4'?0.35:0.2);});
+T.days.forEach(d=>{G[d.id]=make(d.route.nodes.map(n=>n.p),d.id==='d4'?0.35:0.2,d.route.shift);});
 G.ov=make([...new Set(T.days.flatMap(d=>d.route.nodes.map(n=>n.p)))],0.1);
 fs.writeFileSync(outPath,'/* 路線圖底圖(Natural Earth 1:10m 海岸線),由 tools/mkgeo.js 產生,請勿手改。 */\nwindow.GEO='+JSON.stringify(G)+';\n');
 Object.entries(G).forEach(([k,v])=>console.log(k,v.t,v.p.length));

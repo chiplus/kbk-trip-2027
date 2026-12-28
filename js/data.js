@@ -133,11 +133,13 @@ window.TRIP = {
     {
       id: 'd4', date: '2027-02-11', md: '2/11', wd: '四', hol: 1, short: '梅田購物',
       title: '老喫茶早餐、梅田購物、卡比咖啡廳', mood: '車停在住宿附近不動。早上搭地鐵到梅田,先在老喫茶吃鬆餅早餐,逛一整天,傍晚回心齋橋吃卡比咖啡廳。今天是日本國定假日。',
-      stay: 'apt', stayLabel: '大阪公寓 Reikyo(第 2 晚)', gmaps: ['apt', 'sun', 'nin', 'hep', 'daimaru'], transit: 1,
+      stay: 'apt', stayLabel: '大阪公寓 Reikyo(第 2 晚)', gmaps: ['apt', 'sun', 'nin', 'hep', 'daimaru'],
+      transit: [['apt', 'sun', '早上去梅田'], ['hep', 'daimaru', '傍晚回心齋橋']], // Google 地圖的地鐵路線不能設中途點,所以分段開
       route: {
-        nodes: [{ p: 'apt', lp: 'e', label: '大阪住宿', dx: 6, dy: 8 }, { p: 'sun', lp: 'e', label: '早餐', sub: 'サンシャイン', dx: 10, dy: 6 }, { p: 'nin', lp: 'w', dx: -8, dy: 8 }, { p: 'lucua', lp: 'w', dx: -8, dy: -12 }, { p: 'hep', lp: 'e', dx: 10 }, { p: 'daimaru', lp: 'w', label: '卡比咖啡廳', sub: '大丸 9F', dx: -6, dy: -6 }],
-        legs: [{ m: 'subway', t: '15分', bend: .5 }, { m: 'walk', t: '8分', np: 1 }, { m: 'walk', t: '2分', np: 1 }, { m: 'walk', t: '5分', np: 1 }, { m: 'subway', t: '15分', np: 1 }],
-        labels: [[135.478, 34.712, '梅 田'], [135.512, 34.669, '心 齋 橋']]
+        nodes: [{ p: 'apt', lp: 'e', label: '大阪住宿' }, { p: 'sun', lp: 'w', label: '早餐', sub: 'サンシャイン' }, { p: 'nin', lp: 'w', dy: 10 }, { p: 'lucua', lp: 'w', dy: -10 }, { p: 'hep', lp: 'n' }, { p: 'daimaru', lp: 'e', label: '卡比咖啡廳', sub: '心齋橋大丸', dx: 6 }],
+        legs: [{ m: 'subway', t: '15分', bend: -.28 }, { m: 'walk', t: '8分', np: 1 }, { m: 'walk', t: '2分', np: 1 }, { m: 'walk', t: '5分', np: 1 }, { m: 'subway', t: '15分', np: 1, bend: -.2 }],
+        shift: [-130, 0], // 大圖往左移,右邊留給梅田放大圖
+        inset: { name: '梅田', label: '梅田・放大', at: [135.498, 34.702], ps: ['sun', 'nin', 'lucua', 'hep'], box: [138, 14, 218, 180], t: [135.47893, 34.70747, .82202, 18500] }
       },
       items: [
         { s: '07:50', k: 'subway', ti: '搭地鐵四つ橋線到西梅田', n: '花園町站 → 西梅田站,不用換車,約 15 分。' },

@@ -335,6 +335,7 @@ button,a,.btn,label,summary{touch-action:manipulation}
 @media (min-width:740px){.tools{max-width:880px}}
 @media (min-width:980px){.tools{max-width:1180px;padding-left:20px;padding-right:20px}}
 .route-svg .zoomlbl{fill:var(--accent);font-size:9.5px;font-weight:700;text-anchor:middle}
+.route-svg .inset-link{fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:3 4}
 .route-svg .m-subway{stroke:var(--accent2);stroke-width:3;stroke-dasharray:6 4}
 .legend i.subway{border-top:3px dashed var(--accent2)}
 .ev-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}

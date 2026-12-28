@@ -125,20 +125,28 @@ function transfers(cur) {
 function xy(g, la, lo) { const t = g.t; return [(lo - t[0]) * t[2] * t[3], (t[1] - la) * t[3]]; }
 function routeSVG(day) {
   const g = GEO[day.id], r = day.route; if (!g) return '';
-  const N = r.nodes.map(n => { const p = P[n.p], [x, y] = xy(g, p.la, p.lo); return { ...n, x: Math.round((x + (n.dx || 0)) * 10) / 10, y: Math.round((y + (n.dy || 0)) * 10) / 10, label: n.label || p.n }; });
+  const I = r.inset, inIn = n => !!I && I.ps.includes(n.p); // inset:把擠在一起的點放大畫在旁邊的框裡
+  const N = r.nodes.map(n => { const p = P[n.p], [x, y] = inIn(n) ? xy(I, p.la, p.lo) : xy(g, p.la, p.lo); return { ...n, x: Math.round((x + (n.dx || 0)) * 10) / 10, y: Math.round((y + (n.dy || 0)) * 10) / 10, label: n.label || p.n }; });
   let s = `<svg class="route-svg" viewBox="0 0 360 240" role="img" aria-label="${esc(day.title)} 路線圖"><rect class="sea" width="360" height="240"/><path class="land" d="${g.p}"/>`;
   if (r.zoom) { const p = P[r.zoom.p], [zx, zy] = xy(g, p.la, p.lo); s += `<circle class="zoom" cx="${zx.toFixed(1)}" cy="${zy.toFixed(1)}" r="${r.zoom.r}"/><text class="zoomlbl" x="${zx.toFixed(1)}" y="${(zy + r.zoom.r + 12).toFixed(1)}">${esc(r.zoom.label)}</text>`; }
   (r.labels || []).forEach(l => { const [x, y] = xy(g, l[1], l[0]); if (x > 10 && x < 350 && y > 10 && y < 232) s += `<text class="geo-lbl" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(l[2])}</text>`; });
   s += '<text class="compass" x="14" y="18">N ↑</text>';
+  let hub;
+  if (I) {
+    const [hx, hy] = xy(g, I.at[1], I.at[0]), [bx, by, bw, bh] = I.box; hub = { x: hx, y: hy };
+    s += `<path class="inset-link" d="M${hx.toFixed(1)} ${hy.toFixed(1)}L${bx} ${hy.toFixed(1)}"/><rect class="zoom" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/><text class="zoomlbl" x="${bx + bw / 2}" y="${by + bh - 8}">${esc(I.label)}</text>`;
+  }
   let pills = '', nodes = '';
   r.legs.forEach((l, i) => {
-    const a = N[i], b = N[(i + 1) % N.length];
+    let a = N[i], b = N[(i + 1) % N.length];
+    if (I && inIn(a) !== inIn(b)) { if (inIn(a)) a = hub; else b = hub; } // 進出放大區的路線,畫到大圖上的真實位置
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, bend = (l.bend ?? .18) * len;
     const cx = (a.x + b.x) / 2 - dy / len * bend, cy = (a.y + b.y) / 2 + dx / len * bend;
     s += `<path class="leg m-${l.m}" d="M${a.x} ${a.y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}"/>`;
     if (!l.np && len >= 60) { const px = .25 * a.x + .5 * cx + .25 * b.x, py = .25 * a.y + .5 * cy + .25 * b.y, w = textW(l.t, 10.5) + 12;
       pills += `<rect class="pill" x="${(px - w / 2).toFixed(1)}" y="${(py - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9"/><text class="pt" x="${px.toFixed(1)}" y="${(py + 3.8).toFixed(1)}">${esc(l.t)}</text>`; }
   });
+  if (hub) nodes += `<circle class="node" cx="${hub.x.toFixed(1)}" cy="${hub.y.toFixed(1)}" r="5"/><text class="lbl" x="${hub.x.toFixed(1)}" y="${(hub.y - 11).toFixed(1)}" text-anchor="middle">${esc(I.name)}</text>`;
   const seen = {}; let num = 0;
   N.forEach(n => {
     if (seen[n.p]) return; seen[n.p] = 1; num++;
@@ -173,7 +181,7 @@ function routeCard(day) {
   const stops = new Set(day.items.filter(it => it.p && it.k !== 'move').map(it => it.p)).size;
   return `<section class="card"><h2>🗺️ 今日路線與交通時間<span class="sub">預估・依路況調整</span></h2>${routeSVG(day)}<div class="legend">${legend}</div>
   <div class="stats"><div class="stat"><b>${drive ? fmtMin(drive) : '—'}</b><span>開車合計(預估)</span></div><div class="stat"><b>${stops} 站</b><span>今日地點</span></div><div class="stat"><b>${esc(day.items[0].s)}</b><span>第一個行程</span></div></div>
-  <ul class="legs">${legs}</ul><div class="row-btns">${ext(routeUrl(day.gmaps, day.transit), day.transit ? '🚇 在 Google 地圖查地鐵' : '🧭 在 Google 地圖開整天路線', 'pri')}${day.stay ? ext(mapUrl(day.stay), '🏨 今晚住宿') : ''}</div>
+  <ul class="legs">${legs}</ul><div class="row-btns">${day.transit ? day.transit.map(([a, b, label]) => ext(routeUrl([a, b], 1), '🚇 ' + label, 'pri')).join('') : ext(routeUrl(day.gmaps), '🧭 在 Google 地圖開整天路線', 'pri')}${day.stay ? ext(mapUrl(day.stay), '🏨 今晚住宿') : ''}</div>
   <p class="small muted" style="margin:8px 0 0">底圖是真實海岸線(Natural Earth),地點位置約略,相鄰地點略為錯開。</p></section>`;
 }
 
@@ -433,6 +441,7 @@ function viewMoney() {
   const byCat = {}; all.forEach(e => byCat[e.cat || '其他'] = (byCat[e.cat || '其他'] || 0) + conv(+e.amt, e.cur, base));
   const maxCat = Math.max(1, ...Object.values(byCat)); let lastDay = '';
   let h = `<div class="hero tool-hero">${ART.ov}<div class="kicker">EXPENSES</div><h1>記帳・分帳</h1><p class="mood">每筆記下誰付的、要分給誰。旅行結束後看「結算」,就知道誰要給誰多少錢。</p></div>`;
+  if (!S.syncUrl) h += `<div class="card" style="margin-bottom:12px"><p class="small" style="margin:0">⚠️ 記帳目前只存在<b>這支手機的這個瀏覽器、這個網址</b>。換手機、換瀏覽器,或從 Claude 預覽和 GitHub 網址分別打開,看到的都是不同的記帳。要搬過去用「設定 → 複製備份 / 匯入」,要 4 個人共用就設定同步。</p><div class="row-btns"><button class="btn sm" data-go="settings">去設定</button></div></div>`;
   h += `<section class="card"><div class="sum"><div class="stat"><b>${fmt(total, base)}</b><span>總花費・${all.length} 筆</span></div><div class="stat"><span>匯率(1 日圓 = ? 台幣)</span><input type="number" step="0.0001" id="rate" value="${esc(rate())}"></div><div class="stat"><span>結算幣別</span><select id="base"><option value="TWD" ${base === 'TWD' ? 'selected' : ''}>台幣</option><option value="JPY" ${base === 'JPY' ? 'selected' : ''}>日幣</option></select></div></div></section>`;
   h += '<div class="ogrid"><div>' + expenseForm(editing ? S.expenses.find(x => x.id === editing) : null);
   h += `<section class="card"><h2>👛 每人</h2>${mem().map(m => { const b = bal[m.id] || { paid: 0, owe: 0 }, n = b.paid - b.owe; return `<p class="small" style="margin:6px 0"><b>${esc(m.name)}</b>:付了 ${fmt(b.paid, base)},該付 ${fmt(b.owe, base)},<span class="${n < 0 ? 'late' : ''}">${n >= 0 ? '多付' : '少付'} ${fmt(Math.abs(n), base)}</span></p>`; }).join('')}</section>`;
@@ -495,7 +504,7 @@ function viewSettings() {
 function bindSettings() {
   $$('[data-mname]').forEach(i => i.onchange = () => { const m = S.members.find(x => x.id === i.dataset.mname); m.name = i.value.trim() || m.name; m.u = now(); save(); });
   $('#mn-add').onclick = () => { const n = $('#mn-new').value.trim(); if (!n) return; S.members.push({ id: 'm-' + uid(), name: n, u: now() }); save(); render(); };
-  $('#sync-save').onclick = async () => { const v = $('#sync-url').value.trim(); if (v && !/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(v)) { toast('網址看起來不是 Firebase 資料庫網址'); return; } S.syncUrl = v; save(false); await pull(false); schedulePush(); render(); toast(v ? '已設定同步' : '已關閉同步'); };
+  $('#sync-save').onclick = async () => { const v = $('#sync-url').value.trim(); if (v && !/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)(\/[A-Za-z0-9_-]+){0,3}\/?$/i.test(v)) { toast('網址看起來不是 Firebase 資料庫網址'); return; } S.syncUrl = v; save(false); await pull(false); schedulePush(); render(); toast(v ? '已設定同步' : '已關閉同步'); };
   $('#sync-now').onclick = async () => { await pull(); schedulePush(); };
   $('#bk-copy').onclick = () => copy(JSON.stringify(shared()));
   $('#bk-dl').onclick = () => download('京阪神記帳備份.json', JSON.stringify(shared(), null, 1), 'application/json');
