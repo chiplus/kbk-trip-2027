@@ -45,6 +45,9 @@ S.rate ||= { v: T.defaultRate, u: 1 };
 S.base ||= 'TWD';
 S.syncUrl ??= '';
 T.todos.forEach(t => { if (!S.todos.some(x => x.id === t.id)) S.todos.push({ done: false, ...t, u: 1 }); });
+// data.js 裡改過的待辦(有 u)套用到舊紀錄;之後有人在網頁上改過的(u 比較新)就不動。不改紀錄的 u,別人的勾選才不會被蓋掉
+const applyDefaults = () => S.todos.forEach(x => { const t = T.todos.find(d => d.id === x.id); if (t && t.u && (x.u || 0) < t.u) { x.title = t.title; x.due = t.due; x.note = t.note || ''; if (t.del) x.del = true; } });
+applyDefaults();
 const fixOwners = () => S.todos.forEach(t => { if (!t.owners) { t.owners = t.owner ? [t.owner] : []; delete t.owner; } });
 fixOwners();
 const P2 = ls.get(PKEY) || { notes: {}, custom: [] };
@@ -61,7 +64,7 @@ const mergeObj = (a = {}, b = {}) => { const o = { ...a }; Object.entries(b).for
 const shared = () => ({ members: S.members, expenses: S.expenses, todos: S.todos, answers: S.answers, settled: S.settled, rate: S.rate });
 function mergeIn(r) {
   if (!r) return;
-  S.members = mergeArr(S.members, r.members); S.expenses = mergeArr(S.expenses, r.expenses); S.todos = mergeArr(S.todos, r.todos); fixOwners();
+  S.members = mergeArr(S.members, r.members); S.expenses = mergeArr(S.expenses, r.expenses); S.todos = mergeArr(S.todos, r.todos); fixOwners(); applyDefaults();
   S.answers = mergeObj(S.answers, r.answers); S.settled = mergeObj(S.settled, r.settled);
   if (r.rate && (r.rate.u || 0) > (S.rate.u || 0)) S.rate = r.rate;
 }
@@ -166,7 +169,7 @@ function overviewSVG() {
   let s = `<svg class="route-svg" viewBox="0 0 360 240" role="img" aria-label="六天路線總覽"><rect class="sea" width="360" height="240"/><path class="land" d="${g.p}"/>`;
   [[135.3, 35.75, '若 狹 灣'], [135.33, 34.55, '大 阪 灣'], [135.77, 35.05, '京 都'], [135.52, 34.66, '大 阪'], [135.19, 34.73, '神 戶']].forEach(l => { const [x, y] = xy(g, l[1], l[0]); s += `<text class="geo-lbl" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${l[2]}</text>`; });
   T.days.forEach(d => { const pts = d.route.nodes.map(n => xy(g, P[n.p].la, P[n.p].lo)); s += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${DCOL[d.id]}" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/>`; });
-  [['kix', 'e', '關西機場'], ['byo', 'e', '宇治'], ['inn', 'w', '嵯峨(住)'], ['vl', 'w', '天橋立'], ['kin', 'e', '金閣寺'], ['apt', 'e', '心齋橋(住)'], ['inaoka', 'w', '草莓'], ['sanno', 'w', '三宮'], ['rinku', 'w', '臨空']].forEach(([k, lp, n]) => {
+  [['kix', 'e', '關西機場'], ['byo', 'e', '宇治'], ['inn', 'w', '嵯峨(住)'], ['vl', 'w', '天橋立'], ['kin', 'e', '金閣寺'], ['apt', 'e', '大阪(住)'], ['inaoka', 'w', '草莓'], ['sanno', 'w', '三宮'], ['rinku', 'w', '臨空']].forEach(([k, lp, n]) => {
     const [x, y] = xy(g, P[k].la, P[k].lo); s += `<circle class="node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/><text class="lbl" x="${(lp === 'e' ? x + 8 : x - 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${lp === 'e' ? 'start' : 'end'}">${n}</text>`; });
   return s + '</svg>';
 }
@@ -231,7 +234,7 @@ function viewOv() {
   h += '<div class="ogrid"><div>';
   h += `<section class="card"><h2>🗺️ 六天路線</h2>${overviewSVG()}<div class="legend">${T.days.map(d => `<span><i style="border-top-color:${DCOL[d.id]}"></i>${d.md}</span>`).join('')}</div></section>`;
   h += `<section class="card"><h2>✈️ 航班<span class="sub">台灣虎航</span></h2><dl class="kv"><dt>去程 2/8</dt><dd><b>IT210</b> 桃園 T1 → 關西 T1<br>台灣 07:00 起飛・日本 10:25 抵達</dd><dt>回程 2/13</dt><dd><b>IT213</b> 關西 T1 → 桃園<br>日本 19:55 起飛・<b>台灣 22:30 抵達</b></dd></dl></section>`;
-  h += `<section class="card"><h2>🏨 住宿</h2><dl class="kv"><dt>2/8–2/9</dt><dd><a href="${mapUrl('inn')}" target="_blank" rel="noopener">MR.T MACHIYA 談山</a>(嵯峨町家,2/10 退房)</dd><dt>2/10–2/12</dt><dd><a href="${mapUrl('apt')}" target="_blank" rel="noopener">心齋橋11號公寓飯店 2</a>(16:00 入住、沒有停車場,2/13 退房)</dd></dl></section>`;
+  h += `<section class="card"><h2>🏨 住宿</h2><dl class="kv"><dt>2/8–2/9</dt><dd><a href="${mapUrl('inn')}" target="_blank" rel="noopener">MR.T MACHIYA 談山</a>(嵯峨町家,2/10 退房)</dd><dt>2/10–2/12</dt><dd><a href="${mapUrl('apt')}" target="_blank" rel="noopener">Reikyo Hanazono</a>(大阪西成,沒有停車場,2/13 退房)</dd></dl></section>`;
   h += '</div><div>';
   h += `<section class="card"><h2>✅ 接下來要做的事<span class="sub"><a href="#todo" data-go="todo">全部待辦</a></span></h2>${up.map(t => todoRow(t, true)).join('') || '<p class="muted">都做完了。</p>'}</section>`;
   if (openQs()) h += `<section class="card"><h2>💬 還有 ${openQs()} 件事要決定</h2><p class="small muted">回答完按「傳給 Claude」,我就照答案改行程。</p><div class="row-btns"><button class="btn pri" data-go="decide">去回答</button></div></section>`;
