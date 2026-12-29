@@ -338,8 +338,8 @@ button,a,.btn,label,summary{touch-action:manipulation}
 .route-svg .inset-link{fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:3 4}
 .route-svg .m-subway{stroke:var(--accent2);stroke-width:3;stroke-dasharray:6 4}
 .legend i.subway{border-top:3px dashed var(--accent2)}
-.ev-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.ev-tags .tag{font-size:11.5px}
+.ev-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.ev-tags .tag{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:0;cursor:inherit;border-radius:8px;font-size:11.5px;font-weight:700;line-height:1.4}
 .tag.pick{background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);font-weight:700}
 .tag.ok{background:#e4f2e6;color:#2d6a3a}
 .tag.price{background:#fff4d6;color:#8a5a00;font-weight:700}
