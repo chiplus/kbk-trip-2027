@@ -30,7 +30,7 @@ details{margin:10px 0}summary{min-height:44px;display:flex;align-items:center;cu
 <section id="near"><div class="bar"><button class="main" id="go">開始定位</button><select id="rad" aria-label="距離"><option value="300">300 公尺內</option><option value="500">500 公尺內</option><option value="1000" selected>1 公里內</option><option value="2000">2 公里內</option></select><select id="try" aria-label="試看某個地點"><option value="">試看某個地點</option></select></div>
 <div id="msg" role="status" aria-live="polite" hidden></div><div id="list"><p>按「開始定位」,就會列出附近買得到清單商品的店。人還在台灣的話,可以先選「試看某個地點」。</p></div></section>
 <section id="all" hidden><div id="alllist"></div></section>
-<section id="set" hidden><div id="app-set" hidden><h2 style="margin-top:18px">背景提醒</h2><p>App 關著也會提醒。定位要選「永遠」,通知要打開。</p><pre id="applog" class="sub" style="white-space:pre-wrap;font:inherit;font-size:14px"></pre></div><div id="web-set">
+<section id="set" hidden><div id="app-set" hidden><h2 style="margin-top:18px">背景提醒</h2><p>App 關著也會提醒。定位要選「永遠」,通知要打開。</p><div class="bar"><button id="apptest">8 秒後傳測試通知</button></div><pre id="applog" class="sub" style="white-space:pre-wrap;font:inherit;font-size:14px"></pre></div><div id="web-set">
 <h2 style="margin-top:18px">網站開著時</h2><p>走進設定的距離,出現新的可買店家就提醒一次。同一種店 3 小時內不重複。</p>
 <div class="bar"><button class="main" id="perm">允許通知</button><button id="test">傳一則測試通知</button><button id="wake" aria-pressed="false">螢幕保持亮著</button></div><p class="sub" id="pstat"></p>
 <h2 style="margin-top:22px">網站關著時</h2><p>iPhone 不讓網站在關著時讀定位,要用內建「捷徑」App。每一區設一次,抵達就會跳通知。</p>
@@ -59,11 +59,11 @@ function draw(){
 async function notify(t,b){try{if(!('Notification'in window)||Notification.permission!=='granted')return false;const r=await navigator.serviceWorker.ready;await r.showNotification(t,{body:b,icon:'icon-180.png',tag:'near',renotify:true});return true}catch{return false}}
 function alertNew(){if(sim||!S)return;const now=Date.now(),n=near().filter(o=>!(now-said[o.c]<108e5));if(!n.length)return;n.sort((a,b)=>S[a.c].length-S[b.c].length);n.forEach(o=>said[o.c]=now);put('said',said);
  const b=n.slice(0,4).map(o=>`${CHAINS[o.c]} ${fd(o.s[0][0])}(${o.it.length} 樣)`).join('、')+(n.length>4?` 等 ${n.length} 種店`:'');say('附近買得到:'+b);notify('附近買得到',b)}
-function start(){if(!navigator.geolocation)return say('這個瀏覽器不能定位。');sim='';$('#try').value='';say('正在定位…');if(watch!=null)navigator.geolocation.clearWatch(watch);
+function start(){if(!navigator.geolocation)return say('這個瀏覽器不能定位。');sim='';$('#try').value='';if(app){$('#go').hidden=true;pos=null;return say('等下一次定位更新…')}say('正在定位…');if(watch!=null)navigator.geolocation.clearWatch(watch);
  watch=navigator.geolocation.watchPosition(p=>{const f=!pos||sim;if($('#msg').textContent==='正在定位…')say('');const q=[p.coords.latitude,p.coords.longitude,p.coords.accuracy];if(f||dist(pos[0],pos[1],q[0],q[1])>25||q[2]<pos[2]/2){pos=q;region().then(()=>{draw();alertNew()}).catch(()=>say('店家資料讀不到,請檢查網路。'))}else alertNew();$('#go').textContent='定位中,點一下重新定位'},e=>{if(e.code!==1&&pos&&!sim)return;say(e.code===1?'定位沒有允許。請到「設定 > 隱私權與安全性 > 定位服務」打開,再試一次。':'暫時定位不到,走到空曠一點的地方再試。')},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
 $('#go').onclick=start;$('#rad').onchange=()=>{put('rad',+$('#rad').value);draw();tell();if(pos)alertNew()};
 const TRY=[...AREAS,['台灣:台北車站',25.0478,121.517],['台灣:信義區',25.0375,121.5645],['台灣:西門町',25.0422,121.5078]];TRY.forEach((a,i)=>$('#try').add(new Option(a[0],i)));
-$('#try').onchange=e=>{if(e.target.value==='')return;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}const a=TRY[e.target.value];pos=[a[1],a[2],0];sim=a[0];$('#go').textContent='回到我的位置';say('');region().then(draw).catch(()=>say('店家資料讀不到,請檢查網路。'))};
+$('#try').onchange=e=>{if(e.target.value==='')return;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}const a=TRY[e.target.value];pos=[a[1],a[2],0];sim=a[0];$('#go').textContent='回到我的位置';$('#go').hidden=false;say('');region().then(draw).catch(()=>say('店家資料讀不到,請檢查網路。'))};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){done.has(g.dataset.g)?done.delete(g.dataset.g):done.add(g.dataset.g);put('done',[...done]);draw();areas();tell()}
  const t=e.target.closest('[data-t]');if(t)document.querySelectorAll('[data-t]').forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);$('#'+b.dataset.t).hidden=!on});
  const c=e.target.closest('[data-copy]');if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>c.textContent='已複製',()=>c.textContent='請長按文字複製')});
@@ -76,6 +76,8 @@ async function wl(){try{lock=await navigator.wakeLock.request('screen')}catch{lo
 $('#wake').onclick=async e=>{if(lock){lock.release();lock=null}else await wl();const on=!!lock;e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'螢幕會保持亮著':'螢幕保持亮著'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#wake').getAttribute('aria-pressed')==='true')wl();if(watch!=null)start()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(app){$('#web-set').hidden=true;$('#app-set').hidden=false;tell()}window.appLog=t=>$('#applog').textContent=t;
-pst();draw();fetch('stores.json').then(r=>r.json()).then(j=>{DATA['stores.json']=S=j;draw();areas();if(pos)alertNew();navigator.permissions?.query({name:'geolocation'}).then(p=>p.state==='granted'&&start()).catch(()=>{})}).catch(()=>say('店家資料讀不到,請重新整理。'));
+window.appPos=(a,b,c)=>{if(sim)return;const f=!pos;if(f||dist(pos[0],pos[1],a,b)>25){pos=[a,b,c];region().then(draw).catch(()=>say('店家資料讀不到,請檢查網路。'))}};
+$('#apptest').onclick=()=>app?.postMessage('{"test":true}');
+if(app){$('#go').hidden=true;$('#web-set').hidden=true;$('#app-set').hidden=false;tell()}window.appLog=t=>$('#applog').textContent=t;
+pst();draw();fetch('stores.json').then(r=>r.json()).then(j=>{DATA['stores.json']=S=j;draw();areas();if(pos)alertNew();navigator.permissions?.query({name:'geolocation'}).then(p=>p.state==='granted'&&!app&&start()).catch(()=>{})}).catch(()=>say('店家資料讀不到,請重新整理。'));
 </script></body></html>
