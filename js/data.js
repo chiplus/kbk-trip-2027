@@ -210,7 +210,7 @@ window.TRIP = {
         { s: '12:30', k: 'food', ti: '午餐:いきいき寿司(迴轉壽司)', p: 'ikiiki', n: 'Outlets メインサイド 2F,11:00–20:00,不收訂位,北海道和豐洲的魚。中午人多,可以早點或晚點去。' },
         { s: '15:30', k: 'car', ti: '加油、往還車點', n: '多數租車要求加滿油還車。' },
         { s: '16:00', k: 'car', ti: '還車 ORIX 關西空港店,搭接駁到 T1', n: '合約最晚 18:00 前要還,超過會加收延長費。油要加滿再還。' },
-        { s: '17:00', k: 'tax', ti: '先辦退稅:T1 4 樓海關確認', p: 'kix', n: '一定要在托運行李之前。每個人拿自己的護照刷機台,綠色就完成,紅色要開箱給海關看商品。', tags: [['warn', '行李托運後就不能補辦']], go: ['tax', '🧾 看退稅流程'] },
+        { s: '17:00', k: 'tax', ti: '先辦退稅:T1 4 樓海關確認', p: 'kix', n: '一定要在托運行李之前。每個人拿自己的護照刷機台,綠色就完成,紅色要開箱給海關看商品。商品的盒子和包裝,確認完再拆、再丟。', tags: [['warn', '行李托運後就不能補辦']], go: ['tax', '🧾 看退稅流程'] },
         { s: '17:20', k: 'flight', ti: '關西機場 T1 報到、托運行李', p: 'kix', n: '起飛前約 2 小時 40 分,8 件行李先確認重量。' },
         { s: '19:55', k: 'flight', ti: 'IT213 起飛', n: '22:30(台灣時間)抵達桃園。' }
       ],
@@ -229,6 +229,7 @@ window.TRIP = {
     ],
     links: [
       ['日本觀光廳:給旅客的退稅說明', 'https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html'],
+      ['日本國稅廳:退稅新制 Q&A(問 39:包裝和使用)', 'https://www.nta.go.jp/publication/pamph/shohi/menzei/201805/pdf/0026006-152_01.pdf'],
       ['日本海關:各機場機台位置圖', 'https://www.customs.go.jp/kaigairyoko/taxrefund/map.htm'],
       ['大丸心齋橋:外國旅客服務', 'https://www.daimaru.co.jp/shinsaibashi/service/gaikoku.html'],
       ['Visit Japan Web', 'https://services.digital.go.jp/visit-japan-web/']
