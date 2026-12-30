@@ -19,7 +19,7 @@ const textW = (s, fs) => { let w = 0; for (let i = 0; i < s.length; i++) w += (s
 const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
 const DCOL = { d1: '#b5452c', d2: '#1f6f8b', d3: '#8f6a12', d4: '#7b3f7a', d5: '#ad3442', d6: '#3d6ea8' };
 const THEME_META = { ov: '#253a5e', d1: '#a63d27', d2: '#1b5f78', d3: '#8a6614', d4: '#6e3770', d5: '#a12f3d', d6: '#33608f' };
-const ICON = { flight: '✈️', food: '🍽️', car: '🚗', move: '🚗', sight: '📍', shop: '🛍️', stay: '🏨', onsen: '♨️', berry: '🍓', subway: '🚇' };
+const ICON = { flight: '✈️', food: '🍽️', car: '🚗', move: '🚗', sight: '📍', shop: '🛍️', stay: '🏨', onsen: '♨️', berry: '🍓', subway: '🚇', tax: '🧾' };
 const MODE_IC = { drive: '🚗', walk: '🚶', subway: '🚇' }, MODE_TX = { drive: '開車', walk: '步行', subway: '地鐵' };
 const METHODS = ['現金', '信用卡', 'IC 卡(ICOCA/Suica)', 'PayPay', '其他'];
 const CATS = ['餐飲', '購物', '交通/停車/油錢', '住宿', '門票/體驗', '藥妝', '其他'];
@@ -201,7 +201,7 @@ const ART = {
 
 /* ================= 頂部:時鐘、日期列、工具列 ================= */
 const DAYIDS = T.days.map(d => d.id);
-const TOOLS = [['decide', '💬 待決定'], ['booking', '🎫 預約資料'], ['todo', '✅ 待辦'], ['money', '💴 記帳'], ['settings', '⚙️ 設定']];
+const TOOLS = [['decide', '💬 待決定'], ['booking', '🎫 預約資料'], ['tax', '🧾 退稅'], ['todo', '✅ 待辦'], ['money', '💴 記帳'], ['settings', '⚙️ 設定']];
 const openQs = () => T.decisions.filter(d => !S.answers[d.id]?.v).length;
 function buildNav(cur) {
   let h = `<button class="stop home" data-go="ov" style="--dc:#253a5e" ${cur === 'ov' ? 'aria-current="page"' : ''}><span class="st-d">總覽</span><i></i><span class="st-l">全部行程</span></button>`;
@@ -235,6 +235,7 @@ function viewOv() {
   h += `<section class="card"><h2>🗺️ 六天路線</h2>${overviewSVG()}<div class="legend">${T.days.map(d => `<span><i style="border-top-color:${DCOL[d.id]}"></i>${d.md}</span>`).join('')}</div></section>`;
   h += `<section class="card"><h2>✈️ 航班<span class="sub">台灣虎航</span></h2><dl class="kv"><dt>去程 2/8</dt><dd><b>IT210</b> 桃園 T1 → 關西 T1<br>台灣 07:00 起飛・日本 10:25 抵達</dd><dt>回程 2/13</dt><dd><b>IT213</b> 關西 T1 → 桃園<br>日本 19:55 起飛・<b>台灣 22:30 抵達</b></dd></dl></section>`;
   h += `<section class="card"><h2>🏨 住宿</h2><dl class="kv"><dt>2/8–2/9</dt><dd><a href="${mapUrl('inn')}" target="_blank" rel="noopener">MR.T MACHIYA 談山</a>(嵯峨町家,2/10 退房)</dd><dt>2/10–2/12</dt><dd><a href="${mapUrl('apt')}" target="_blank" rel="noopener">Reikyo Hanazono</a>(大阪西成,沒有停車場,2/13 退房)</dd></dl></section>`;
+  h += '<section class="card"><h2>🧾 退稅怎麼退</h2><p class="small muted">2026/11 起改成先付含稅價、回國那天在機場辦。一定要在托運行李之前辦完。</p><div class="row-btns"><button class="btn pri" data-go="tax">看流程、算能退多少</button></div></section>';
   h += '</div><div>';
   h += `<section class="card"><h2>✅ 接下來要做的事<span class="sub"><a href="#todo" data-go="todo">全部待辦</a></span></h2>${up.map(t => todoRow(t, true)).join('') || '<p class="muted">都做完了。</p>'}</section>`;
   if (openQs()) h += `<section class="card"><h2>💬 還有 ${openQs()} 件事要決定</h2><p class="small muted">回答完按「傳給 Claude」,我就照答案改行程。</p><div class="row-btns"><button class="btn pri" data-go="decide">去回答</button></div></section>`;
@@ -251,7 +252,7 @@ function eventHtml(it) {
   if (it.n) h += `<p class="ev-note">${esc(it.n)}</p>`;
   if (it.imgs) h += imgsHtml(it.imgs);
   if (it.tags) h += `<div class="ev-tags">${it.tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`;
-  if (it.p) h += `<div class="ev-btns">${ext(mapUrl(it.p), '📍 地圖')}${ext(navUrl(it.p), '🧭 開車導航')}</div>`;
+  if (it.p) h += `<div class="ev-btns">${ext(mapUrl(it.p), '📍 地圖')}${it.go ? `<button class="btn pri" data-go="${it.go[0]}">${esc(it.go[1])}</button>` : ext(navUrl(it.p), '🧭 開車導航')}</div>`;
   return h + '</div></li>';
 }
 function viewDay(i) {
@@ -491,6 +492,70 @@ function bindMoney() {
   $$('[data-settle]').forEach(c => c.onchange = () => { S.settled[c.dataset.settle] = { v: c.checked, u: now() }; save(); render(); });
 }
 
+/* ================= 退稅 ================= */
+/* 試算:填含稅價。稅 = 含稅價 ÷ 1.1 × 10%(食品飲料 ÷ 1.08 × 8%);門檻看未稅價合計,一般商品和食品可以一起算 */
+let taxIn = { g: '11000', f: '', way: 'dept', pct: '1.5' };
+const TAX_MIN = 5000;
+function taxCalc({ g, f, way, pct }) {
+  const G = Math.max(0, +g || 0), F = Math.max(0, +f || 0), net = Math.floor(G / 1.1 + F / 1.08 + 1e-6), tax = G + F - G / 1.1 - F / 1.08;
+  const fee = way === 'free' ? 0 : way === 'cash' ? tax * .1 : net * (way === 'dept' ? 2.3 : Math.max(0, +pct || 0)) / 100;
+  return { paid: G + F, net, tax: Math.floor(tax + 1e-6), fee: Math.round(fee), get: Math.max(0, Math.floor(tax - fee + 1e-6)), ok: net >= TAX_MIN };
+}
+function taxOut() {
+  const r = taxCalc(taxIn);
+  if (!r.paid) return '<p class="muted small">填入金額就會算出來。</p>';
+  if (!r.ok) return `<div class="tax-res no"><b>還不能退</b><p>未稅價合計 ${fmt(r.net, 'JPY')},還差 ${fmt(TAX_MIN - r.net, 'JPY')} 才到 ¥5,000。</p></div>`;
+  return `<div class="tax-res"><span>大約退回</span><b>${fmt(r.get, 'JPY')}</b><span>約 ${fmt(conv(r.get, 'JPY', 'TWD'), 'TWD')}</span></div>
+  <dl class="kv tax-kv"><dt>結帳付的含稅價</dt><dd>${fmt(r.paid, 'JPY')}</dd><dt>未稅價</dt><dd>${fmt(r.net, 'JPY')}(有到 ¥5,000)</dd><dt>裡面的消費稅</dt><dd>${fmt(r.tax, 'JPY')}</dd><dt>手續費</dt><dd>− ${fmt(r.fee, 'JPY')}</dd></dl>`;
+}
+function viewTax() {
+  const X = T.tax, row = (p, r) => { const t = p - p / (1 + r), fee = p / (1 + r) * .023; return `<tr><td>${fmt(p, 'JPY')}</td><td>${fmt(t, 'JPY')}</td><td>${fmt(t - fee, 'JPY')}</td></tr>`; };
+  const step = (n, when, ti, li) => `<li><span class="ts-n">${n}</span><div><small>${when}</small><b>${ti}</b><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></div></li>`;
+  const faq = (q, a) => `<details class="howto"><summary>${q}</summary><p class="small">${a}</p></details>`;
+  let h = `<div class="hero tool-hero">${ART.ov}<div class="kicker">TAX REFUND</div><h1>退稅教學</h1><p class="mood">買的時候先付含稅價,回國那天在機場給海關確認,稅金之後才退給你。</p></div>`;
+  h += `<section class="card"><h2>⭐ 先記住這 4 件事</h2><ol class="tax-key">
+    <li><b>同一人、同一家店、同一天,未稅滿 ¥5,000</b><span>含稅大約是一般商品 ¥5,500、食品 ¥5,400。</span></li>
+    <li><b>結帳時就要拿護照辦</b><span>要護照正本。說「免稅(めんぜい)」,並選好怎麼收退款。</span></li>
+    <li><b>食品、藥妝在日本不能吃、不能用</b><span>用掉一樣,同一張收據的東西就全部不能退。</span></li>
+    <li><b>2/13 先退稅,再托運行李</b><span>行李交出去就不能補辦了。</span></li></ol></section>`;
+  h += '<div class="ogrid"><div>';
+  h += `<section class="card"><h2>🧭 退稅流程</h2><ol class="tax-steps">
+    ${step(1, '在店裡', '付含稅價,同時登記退稅', ['拿自己的護照正本,說要免稅', '問清楚手續費和退款方式,再選信用卡或其他方式', '百貨公司通常要拿當天的收據到免稅櫃台辦', '收據留著,護照和商品要是同一個人的'])}
+    ${step(2, '旅行中', '東西收好,不要先用', ['食品、藥品、化妝品:不要拆來吃或用', '衣服、鞋包、電器:可以先穿先用,最後有帶回家就好', '想在日本就用掉的,分開結帳、不要辦退稅'])}
+    ${step(3, '2/13 約 17:00・關西機場 T1 4 樓', '托運行李前,刷護照', ['機台在國際線出發大廳,B 和 E 報到櫃台附近', '所有退稅商品要在身邊,每個人刷自己的護照'])}
+    </ol><div class="tax-gr"><div class="g"><b>🟢 綠色</b><span>完成了,可以去報到、托運</span></div><div class="r"><b>🔴 紅色</b><span>帶著行李到旁邊的海關檢查區,給人員看商品</span></div></div><ol class="tax-steps">
+    ${step(4, '海關確認後', '報到、托運、安檢、出境', ['商品這時候就可以放進托運行李', '液體類要在這時候托運,不能帶過安檢'])}
+    ${step(5, '出境後或回台灣', '收退款', ['選信用卡或其他電子方式:之後才會入帳,時間看店家', '選機場領現金:出境審查後 3 樓的 Cash Japan。只有合作的店能領,扣退稅額的 10%'])}
+    </ol></section>`;
+  h += '</div><div>';
+  h += `<section class="card"><h2>🧮 我能退多少</h2><p class="small muted" style="margin:0">填同一家店、同一天、同一個人買的含稅總價。</p>
+    <div class="fgrid"><div><label class="f" for="tx-g">一般商品(稅 10%)円</label><input type="number" inputmode="numeric" min="0" id="tx-g" value="${esc(taxIn.g)}" placeholder="衣服、藥妝、電器、酒"></div><div><label class="f" for="tx-f">食品飲料(稅 8%)円</label><input type="number" inputmode="numeric" min="0" id="tx-f" value="${esc(taxIn.f)}" placeholder="零食、伴手禮"></div></div>
+    <label class="f" for="tx-way">手續費</label><select id="tx-way">${[['dept', '百貨公司:未稅價的 2.3%(大丸上限)'], ['free', '免手續費(唐吉訶德)'], ['cash', '機場領現金:退稅額的 10%'], ['own', '自己填 %']].map(([k, n]) => `<option value="${k}" ${taxIn.way === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <div id="tx-pw" ${taxIn.way === 'own' ? '' : 'hidden'}><label class="f" for="tx-pct">店家說的手續費(未稅價的 %)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="tx-pct" value="${esc(taxIn.pct)}"></div>
+    <div id="tx-out" aria-live="polite">${taxOut()}</div>
+    <p class="small muted" style="margin:10px 0 0">這是估算。有些店手續費會再加一筆,領現金可能調整到 50 円為單位,退到信用卡會照當天匯率。台幣用「記帳」頁的匯率換算。</p></section>`;
+  h += `<section class="card"><h2>📊 快速對照</h2><div class="tax-tw"><table class="tax-t"><thead><tr><th>含稅價</th><th>免手續費</th><th>扣 2.3%</th></tr></thead><tbody><tr class="sec"><td colspan="3">一般商品 10%(約退付款金額的 9%)</td></tr>${[5500, 11000, 33000, 55000].map(p => row(p, .1)).join('')}<tr class="sec"><td colspan="3">食品飲料 8%(約退付款金額的 7.4%)</td></tr>${[5400, 10800, 21600].map(p => row(p, .08)).join('')}</tbody></table></div></section>`;
+  h += '</div></div><div class="ogrid"><div>';
+  h += `<section class="card"><h2>🙆 能退和不能退</h2><div class="tax-yn"><div><h3>可以退</h3><ul><li>衣服、鞋包、電器、玩具</li><li>藥妝、保養品(沒用過)</li><li>零食、伴手禮、酒(沒開過)</li><li>一般商品和食品可以合併算 ¥5,000</li></ul></div><div><h3>不能退</h3><ul><li>餐廳、住宿、門票、停車、租車</li><li>在日本吃掉或用掉的消耗品</li><li>沒有免稅資格的店買的東西</li><li>沒有帶出境、寄回台灣的東西</li></ul></div></div></section>`;
+  h += `<section class="card"><h2>🏬 我們會去的店</h2>${X.shops.map(s => `<div class="tax-shop"><div><b>${esc(s.n)}</b><small>${esc(s.d)}</small></div><span class="tag price">${esc(s.fee)}</span><p>${esc(s.t)}</p></div>`).join('')}</section>`;
+  h += '</div><div>';
+  h += `<section class="card"><h2>❓ 遇到這些狀況</h2>
+    ${faq('我用掉了其中一樣怎麼辦?', '食品、藥妝只要用掉一部分,就<b>不要刷機台</b>,直接去旁邊的海關櫃台跟人員說。那張收據不能退,其他張收據不受影響。')}
+    ${faq('4 個人可以合起來湊 ¥5,000 嗎?', '不行。要同一個人用自己的護照買。想湊金額,就由一個人買、用同一個人的護照辦,回國時商品也要在這個人身邊。')}
+    ${faq('已經把行李托運了,還能退嗎?', '不能。機台要在托運之前刷,行李交出去後也不能為了退稅拿回來。')}
+    ${faq('機台大排長龍怎麼辦?', '可以用自己的手機辦。在 T1 出發大廳連上海關的 Wi-Fi(<code>Customs_WiFi_For_TaxRefund</code>),打開 Visit Japan Web 的免稅手續頁確認。每個人要用自己的帳號,過安檢後就不能用。')}
+    ${faq('買了以後多久內要出境?', '90 天內。我們 2/13 就回台灣,不用擔心。')}
+    ${faq('機場出境後的免稅店也要辦嗎?', '不用。那裡的價格本來就沒有含稅。')}
+    ${faq('網路上說買的東西要用袋子封起來?', '那是舊制。2026/11/1 起不用封袋,也沒有每天 50 萬円的上限。但食品和藥妝還是不能在日本用掉。')}
+    ${faq('聽說日本食品稅要降到 1%?', '預定 2027/4/1 才開始,我們 2 月去還是 8%。')}</section>`;
+  h += `<div class="tips"><h3>🔎 資料來源</h3><ul>${X.links.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}<li>${esc(X.checked)} 查的。新制剛上路,手續費和機台位置可能會變,以現場為準。</li></ul></div>`;
+  return h + '</div></div>';
+}
+function bindTax() {
+  const upd = () => { taxIn = { g: $('#tx-g').value, f: $('#tx-f').value, way: $('#tx-way').value, pct: $('#tx-pct').value }; $('#tx-pw').hidden = taxIn.way !== 'own'; $('#tx-out').innerHTML = taxOut(); };
+  ['g', 'f', 'way', 'pct'].forEach(k => $('#tx-' + k).oninput = upd);
+}
+
 /* ================= 設定 ================= */
 function viewSettings() {
   return `<div class="hero tool-hero">${ART.ov}<div class="kicker">SETTINGS</div><h1>設定</h1><p class="mood">旅伴名字、大家共用同一份資料、備份。</p></div><div class="ogrid"><div>
@@ -535,7 +600,7 @@ app.addEventListener('click', async e => {
 document.addEventListener('change', e => { const c = e.target.closest?.('[data-tdone]'); if (!c) return; const t = S.todos.find(x => x.id === c.dataset.tdone); t.done = c.checked; t.u = now(); save(); render(); });
 document.addEventListener('click', e => { const t = e.target.closest?.('[data-go]'); if (!t) return; e.preventDefault(); go(t.dataset.go); });
 
-const VIEWS = { ov: [viewOv], decide: [viewDecide, bindDecide], booking: [viewBooking, bindBooking], todo: [viewTodo, bindTodo], money: [viewMoney, bindMoney], settings: [viewSettings, bindSettings] };
+const VIEWS = { ov: [viewOv], decide: [viewDecide, bindDecide], booking: [viewBooking, bindBooking], todo: [viewTodo, bindTodo], money: [viewMoney, bindMoney], tax: [viewTax, bindTax], settings: [viewSettings, bindSettings] };
 let current = null;
 function render() {
   const id = current, y = scrollY, di = DAYIDS.indexOf(id);

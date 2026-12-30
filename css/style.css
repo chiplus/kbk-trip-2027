@@ -411,3 +411,47 @@ pre.copy{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:
 .ev-body .shots img{width:120px;height:80px}
 .pdfview{max-width:900px;height:90vh;display:flex;flex-direction:column;gap:8px}
 .pdfview iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* ===== 退稅 ===== */
+.tax-key{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));counter-reset:k}
+.tax-key li{counter-increment:k;position:relative;background:var(--soft);border-radius:12px;padding:11px 12px 11px 46px}
+.tax-key li::before{content:counter(k);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);font-size:13px;font-weight:800;line-height:24px;text-align:center}
+.tax-key b{display:block;font-size:15px;line-height:1.4}
+.tax-key span{font-size:13px;color:var(--muted)}
+.tax-res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:14px 0 10px;padding:12px 14px;border-radius:12px;background:#e4f2e6;color:#2d6a3a;font-size:13.5px}
+.tax-res b{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tax-res.no{background:#fff4d6;color:#8a5a00}
+.tax-res.no b{font-size:17px}
+.tax-res p{margin:0;width:100%}
+.tax-kv dd{text-align:right;font-variant-numeric:tabular-nums}
+.tax-t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tax-t th,.tax-t td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.tax-t th{font-size:12px;color:var(--muted)}
+.tax-t th:first-child,.tax-t td:first-child{text-align:left}
+.tax-t .sec td{background:var(--soft);font-size:12.5px;font-weight:700}
+.tax-shop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.tax-shop:last-child{border-bottom:0;padding-bottom:0}
+.tax-shop b{display:block;font-size:14.5px}
+.tax-shop small{color:var(--muted);font-size:12px}
+.tax-shop .tag{font-size:12px;max-width:170px}
+.tax-shop p{grid-column:1/-1;margin:0;font-size:13px}
+.tax-steps{list-style:none;margin:0;padding:0}
+.tax-steps>li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tax-steps>li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.ts-n{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on);font-weight:800;line-height:32px;text-align:center}
+.tax-steps small{display:block;font-size:12px;font-weight:700;color:var(--accent2)}
+.tax-steps b{font-size:15.5px}
+.tax-steps ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+.tax-steps ul li{margin:3px 0}
+.tax-gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.tax-gr div{border-radius:12px;padding:10px 12px;font-size:13px}
+.tax-gr b{display:block;font-size:15px}
+.tax-gr .g{background:#e4f2e6;color:#2d6a3a}
+.tax-gr .r{background:#fbe6e4;color:#96281b}
+.tax-yn{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tax-yn h3{margin:0;font-size:14px;color:#2d6a3a}
+.tax-yn div+div h3{color:#96281b}
+.tax-yn ul{margin:4px 0 0;padding-left:16px;font-size:13px}
+.tax-yn li{margin:4px 0}
+.howto p{margin:0 0 6px}
+.howto code{background:var(--soft);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
