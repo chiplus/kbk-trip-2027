@@ -201,13 +201,14 @@ const ART = {
 
 /* ================= 頂部:時鐘、日期列、工具列 ================= */
 const DAYIDS = T.days.map(d => d.id);
-const TOOLS = [['decide', '💬 待決定'], ['booking', '🎫 預約資料'], ['tax', '🧾 退稅'], ['todo', '✅ 待辦'], ['money', '💴 記帳'], ['settings', '⚙️ 設定']];
+const TOOLS = [['decide', '💬 待決定'], ['booking', '🎫 預約資料'], ['tax', '🧾 退稅'], ['coupon', '🎟️ 優惠券'], ['todo', '✅ 待辦'], ['money', '💴 記帳'], ['settings', '⚙️ 設定']];
 const openQs = () => T.decisions.filter(d => !S.answers[d.id]?.v).length;
 function buildNav(cur) {
   let h = `<button class="stop home" data-go="ov" style="--dc:#253a5e" ${cur === 'ov' ? 'aria-current="page"' : ''}><span class="st-d">總覽</span><i></i><span class="st-l">全部行程</span></button>`;
   T.days.forEach(d => { h += `<button class="stop" data-go="${d.id}" style="--dc:${DCOL[d.id]}" ${cur === d.id ? 'aria-current="page"' : ''}><span class="st-d">${d.md}<em class="wd${d.wd === '六' || d.wd === '日' || d.hol ? ' we' : ''}">(${d.wd})</em></span><i></i><span class="st-l">${esc(d.short)}</span></button>`; });
   $('#nav').innerHTML = h;
   $('#tools').innerHTML = TOOLS.map(([k, n]) => `<button class="tool" data-go="${k}" ${cur === k ? 'aria-current="page"' : ''}>${n}${k === 'decide' && openQs() ? `<span class="dot">${openQs()}</span>` : ''}</button>`).join('');
+  const on = $('#tools [aria-current]'), bar = $('#tools'); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
 }
 function tick() {
   const t = now(), inJp = t >= T.arr && t < T.leave, z = new Date(t + (inJp ? 9 : 8) * 36e5);
@@ -236,6 +237,7 @@ function viewOv() {
   h += `<section class="card"><h2>✈️ 航班<span class="sub">台灣虎航</span></h2><dl class="kv"><dt>去程 2/8</dt><dd><b>IT210</b> 桃園 T1 → 關西 T1<br>台灣 07:00 起飛・日本 10:25 抵達</dd><dt>回程 2/13</dt><dd><b>IT213</b> 關西 T1 → 桃園<br>日本 19:55 起飛・<b>台灣 22:30 抵達</b></dd></dl></section>`;
   h += `<section class="card"><h2>🏨 住宿</h2><dl class="kv"><dt>2/8–2/9</dt><dd><a href="${mapUrl('inn')}" target="_blank" rel="noopener">MR.T MACHIYA 談山</a>(嵯峨町家,2/10 退房)</dd><dt>2/10–2/12</dt><dd><a href="${mapUrl('apt')}" target="_blank" rel="noopener">Reikyo Hanazono</a>(大阪西成,沒有停車場,2/13 退房)</dd></dl></section>`;
   h += '<section class="card"><h2>🧾 退稅怎麼退</h2><p class="small muted">2026/11 起改成先付含稅價、回國那天在機場辦。一定要在托運行李之前辦完。</p><div class="row-btns"><button class="btn pri" data-go="tax">看流程、算能退多少</button></div></section>';
+  h += `<section class="card"><h2>🎟️ 優惠券</h2><p class="small muted">藥妝、百貨、服飾和電器共 ${T.coupons.list.length} 張,結帳時打開給店員掃,沒網路也能看。</p><div class="row-btns"><button class="btn pri" data-go="coupon">打開優惠券</button></div></section>`;
   h += '</div><div>';
   h += `<section class="card"><h2>✅ 接下來要做的事<span class="sub"><a href="#todo" data-go="todo">全部待辦</a></span></h2>${up.map(t => todoRow(t, true)).join('') || '<p class="muted">都做完了。</p>'}</section>`;
   if (openQs()) h += `<section class="card"><h2>💬 還有 ${openQs()} 件事要決定</h2><p class="small muted">回答完按「傳給 Claude」,我就照答案改行程。</p><div class="row-btns"><button class="btn pri" data-go="decide">去回答</button></div></section>`;
@@ -343,10 +345,9 @@ async function drawShots() {
 }
 function bindBooking() {
   $$('[data-pn]').forEach(t => t.oninput = () => { P2.notes[t.dataset.pn] = t.value; saveP(); });
-  $$('[data-up]').forEach(inp => inp.onchange = async () => { try { for (const f of inp.files) await idb.add(inp.dataset.up, f); toast('已存在這支手機,沒網路也能看'); } catch (e) { toast('存不了截圖'); } drawShots(); });
   $('#nc-add').onclick = () => { const title = $('#nc-title').value.trim(); if (!title) { toast('請填名稱'); return; }
     P2.custom.push({ id: 'c-' + uid(), cat: $('#nc-cat').value.trim() || '其他', title, lines: $('#nc-line').value.split('\n').filter(Boolean) }); saveP(); render(); };
-  drawShots();
+  bindUploads();
 }
 function confirmBox(btn, msg) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const o = btn.textContent; btn.textContent = msg; setTimeout(() => { delete btn.dataset.armed; btn.textContent = o; }, 3000); return false; }
 function dialog(html) {
@@ -558,6 +559,99 @@ function bindTax() {
   ['g', 'f', 'way', 'pct'].forEach(k => $('#tx-' + k).oninput = upd);
 }
 
+/* ================= 優惠券 =================
+   券的原圖留在發券單位那邊,這裡只放網址。每支手機打開網站時自己下載一份到 CP_CACHE,
+   之後由 sw.js 從裡面拿,沒網路也能出示。 */
+const CP_CACHE = 'kbk-coupon', cpList = T.coupons.list, cpSaved = new Set();
+let cpCat = 'all', cpJob = null;
+const cpEnd = c => c.until ? Date.parse(c.until + 'T23:59:59+09:00') : Infinity;
+const cpDate = c => c.until ? c.until.replace(/-/g, '/').replace(/\/0/g, '/') + ' 前' : '沒有寫期限';
+const cpImg = (c, attr = '') => `<img src="${esc(c.img)}" referrerpolicy="no-referrer" ${attr}>`;
+const cpLoads = c => new Promise((res, rej) => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.onload = res; i.onerror = rej; i.src = c.img + '#' + now(); }); // 加 # 才會真的重讀一次
+async function cpScan() {
+  const box = await caches.open(CP_CACHE); cpSaved.clear();
+  for (const c of cpList) if (await box.match(c.img, { ignoreVary: true })) cpSaved.add(c.id);
+  return box;
+}
+function saveCoupons(force) {
+  return cpJob ||= (async () => {
+    const box = await cpScan(); cpStatus();
+    for (const c of cpList) {
+      if (cpSaved.has(c.id) && !force) continue;
+      try { // 存完馬上打開一次,打不開就換回舊的那份
+        const old = await box.match(c.img, { ignoreVary: true });
+        const res = await fetch(c.img, { mode: 'no-cors', referrerPolicy: 'no-referrer', cache: force ? 'reload' : 'default' });
+        if (res.type !== 'opaque' && !res.ok) throw 0;
+        await box.put(c.img, res);
+        try { await cpLoads(c); cpSaved.add(c.id); } catch (e) { old ? await box.put(c.img, old) : await box.delete(c.img); }
+      } catch (e) {}
+      cpStatus();
+    }
+    navigator.storage?.persist?.().catch(() => {});
+  })().catch(() => {}).finally(() => { cpJob = null; cpStatus(); });
+}
+function cpStatus() {
+  const el = $('#cp-st'); if (!el) return;
+  const n = cpSaved.size, all = cpList.length, ok = n === all;
+  el.className = 'cp-st' + (ok ? ' ok' : '');
+  el.innerHTML = !self.caches ? '<b>這個瀏覽器不能離線存圖</b><span>請用手機的 Safari 或 Chrome 打開網站。</span>'
+    : ok ? `<b>✓ ${all} 張都存在這支手機了</b><span>沒有網路也能打開給店員掃。</span>`
+    : cpJob ? `<b>正在存到這支手機… ${n} / ${all}</b><span>請先不要關掉這一頁。</span>`
+    : `<b>已存 ${n} / ${all} 張</b><span>還沒存完,請連上網路後按「重新下載」。</span>`;
+  $$('[data-cps]').forEach(x => { x.textContent = cpSaved.has(x.dataset.cps) ? '✓ 已離線' : '還沒存'; });
+}
+function cpCard(c) {
+  const dead = now() > cpEnd(c);
+  return `<article class="cp${dead ? ' dead' : ''}"><div class="cp-top"><div class="cp-off">${esc(c.off)}<small>${c.off.endsWith('%') ? '折扣' : ''}</small></div><div><b>${esc(c.n)}</b><small lang="ja">${esc(c.j)}</small></div></div>
+    <dl><dt>低消</dt><dd>${esc(c.min)}</dd><dt>期限</dt><dd>${dead ? '<b class="late">已經過期</b>' : esc(cpDate(c))}</dd><dt>哪裡用</dt><dd>${esc(c.at)}</dd></dl>
+    <div class="cp-btns"><button class="btn pri" data-cp="${c.id}">📱 給店員掃</button><span class="small muted" data-cps="${c.id}"></span></div>
+    <details class="howto"><summary>不能用的東西和來源</summary><p class="small">${esc(c.no)}</p><p class="small"><a href="${esc(c.src)}" target="_blank" rel="noopener">看發券頁</a></p></details></article>`;
+}
+function viewCoupon() {
+  const X = T.coupons, cats = [['all', '全部'], ...X.cats];
+  let h = `<div class="hero tool-hero">${ART.ov}<div class="kicker">COUPONS</div><h1>優惠券</h1><p class="mood">結帳前打開給店員掃,再拿出護照。存好之後,沒有網路也能用。</p></div>`;
+  h += `<section class="card cp-bar"><div id="cp-st" class="cp-st"></div><button class="btn sm" id="cp-re">重新下載</button></section>`;
+  h += `<section class="card"><h2>⭐ 結帳時這樣做</h2><ol class="tax-key">
+    <li><b>付錢之前就出示</b><span>結完帳才拿出來,就不能折了。</span></li>
+    <li><b>護照正本一起拿出來</b><span>多數券只給辦免稅的旅客用,說「免稅とクーポン」就可以。</span></li>
+    <li><b>券上寫的 10% 免稅,現在是回國才退</b><span>2026/11 起先付含稅價。結帳當下只會折優惠券的 3–10%。</span></li>
+    <li><b>一次只能用一張</b><span>不能和其他優惠券合用,特價品多半不能折。</span></li></ol></section>`;
+  h += `<div class="pills cp-cats">${cats.map(([k, n]) => `<button class="btn ${cpCat === k ? 'on' : ''}" aria-pressed="${cpCat === k}" data-cpf="${k}">${n}</button>`).join('')}</div>`;
+  h += X.cats.filter(([k]) => cpCat === 'all' || cpCat === k).map(([k, n]) => `<h2 class="cp-h">${n}</h2><div class="cp-grid">${cpList.filter(c => c.cat === k).map(cpCard).join('')}</div>`).join('');
+  h += `<section class="card"><h2>🌐 要連網或到店領的</h2><p class="small muted" style="margin:0">這些券綁帳號、限當天,或只收即時畫面,所以沒辦法先存起來。</p>${X.more.map(m => `<div class="tax-shop"><div><b>${esc(m.n)}</b></div><span class="tag price">${esc(m.off)}</span><p>${m.d}</p><p>${ext(m.a[1], esc(m.a[0]))}</p></div>`).join('')}</section>`;
+  h += `<section class="card"><h2>📎 自己的優惠券</h2><p class="small muted" style="margin:0">會員券或別的地方拿到的券,截圖後加在這裡。點圖可以放大。</p><div class="shots" id="sh-cp-own"></div><div class="row-btns"><label class="btn">加截圖或 PDF<input type="file" accept="image/*,application/pdf,.pdf" multiple hidden data-up="cp-own"></label></div><p class="lock">🔒 只存在這支手機,不會上傳到網站。</p></section>`;
+  h += `<div class="tips"><h3>📌 要知道的事</h3><ul><li>條碼和期限在 ${esc(X.checked)} 逐張核對過原圖或發券頁,但沒有在店裡實際刷過。店家可能提早結束,以現場為準。</li><li>SUNDRUG 的券沒有印期限,出發前按一次「重新下載」換成最新的圖。</li><li>大國藥妝、UNIQLO、GU、心齋橋 PARCO 沒有查到現在能用、來源也可靠的旅客券。</li><li>分店位置來自地圖資料,去之前先用 Google 地圖看一下。</li></ul></div>`;
+  return h;
+}
+function bindUploads() {
+  $$('[data-up]').forEach(inp => inp.onchange = async () => { try { for (const f of inp.files) await idb.add(inp.dataset.up, f); toast('已存在這支手機,沒網路也能看'); } catch (e) { toast('存不了截圖'); } drawShots(); });
+  drawShots();
+}
+function bindCoupon() {
+  $('#cp-re').onclick = () => { if (!navigator.onLine) { toast('現在沒有網路'); return; } saveCoupons(true); cpStatus(); };
+  bindUploads(); cpStatus(); saveCoupons();
+}
+/* 出示畫面:白底、條碼放大。圖的大小和當初量的不一樣(發券單位換圖)時,只顯示整張原圖 */
+function openCoupon(id) {
+  const c = cpList.find(x => x.id === id), d = document.createElement('div'), back = document.activeElement; let k = 0, lock = null;
+  d.className = 'cpv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', c.n + ' 優惠券');
+  const close = () => { d.remove(); document.body.classList.remove('noscroll'); removeEventListener('keydown', key); removeEventListener('hashchange', close); lock?.release?.().catch(() => {}); back?.focus?.({ preventScroll: true }); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  const crop = ([t, x, y, w, h]) => `<figure>${t ? `<figcaption>${esc(t)}</figcaption>` : ''}<div class="cpv-crop${w / h < 1.3 ? ' sq' : ''}" style="aspect-ratio:${w}/${h}">${cpImg(c, `alt="${esc(c.n)} 條碼" style="width:${c.w / w * 100}%;left:${-x / w * 100}%;top:${-y / h * 100}%"`)}</div></figure>`;
+  const draw = () => {
+    d.innerHTML = `<div class="cpv-in"><header><div><b>${esc(c.n)}</b><small lang="ja">${esc(c.j)}</small></div><button class="btn" data-x>關閉</button></header>
+      ${c.tiers.length > 1 ? `<div class="cpv-tabs" role="group" aria-label="選金額">${c.tiers.map((t, i) => `<button data-k="${i}" aria-pressed="${i === k}"><b>${esc(t.v)}</b><span>${esc(t.l)}</span></button>`).join('')}</div>` : `<p class="cpv-one"><b>${esc(c.tiers[0].v)}</b> ${esc(c.tiers[0].l)}</p>`}
+      <div class="cpv-codes">${c.tiers[k].c.map(crop).join('')}</div>
+      <p class="cpv-ja" lang="ja">免税とクーポンをお願いします。</p><p class="cpv-meta">${esc(c.min)}・${esc(cpDate(c))}<br>掃不到時,把螢幕亮度調到最亮</p>
+      <h3>原始優惠券</h3><div class="cpv-full">${cpImg(c, `alt="${esc(c.n)} 完整優惠券"`)}</div></div>`;
+    $('.cpv-full img', d).onload = e => { if (e.target.naturalWidth !== c.w || e.target.naturalHeight !== c.h) d.classList.add('changed'); };
+    $('.cpv-full img', d).onerror = () => { d.classList.add('changed'); $('.cpv-full', d).innerHTML = '<p>這張還沒存到手機。請連上網路再打開一次。</p>'; };
+  };
+  d.onclick = e => { const t = e.target.closest('[data-k]'); if (t) { k = +t.dataset.k; draw(); $(`[data-k="${k}"]`, d).focus({ preventScroll: true }); } else if (e.target.closest('[data-x]')) close(); };
+  draw(); document.body.append(d); document.body.classList.add('noscroll'); addEventListener('keydown', key); addEventListener('hashchange', close); $('[data-x]', d).focus();
+  navigator.wakeLock?.request('screen').then(l => { if (d.isConnected) lock = l; else l.release(); }).catch(() => {});
+}
+
 /* ================= 設定 ================= */
 function viewSettings() {
   return `<div class="hero tool-hero">${ART.ov}<div class="kicker">SETTINGS</div><h1>設定</h1><p class="mood">旅伴名字、大家共用同一份資料、備份。</p></div><div class="ogrid"><div>
@@ -586,6 +680,8 @@ const app = $('#app');
 app.addEventListener('click', async e => {
   const q = s => e.target.closest(s); let el;
   if ((el = q('[data-zoom]'))) { dialog(`<img src="${esc(el.dataset.zoom)}" alt="放大圖">`); return; }
+  if ((el = q('[data-cp]'))) { openCoupon(el.dataset.cp); return; }
+  if ((el = q('[data-cpf]'))) { cpCat = el.dataset.cpf; render(); return; }
   if ((el = q('[data-pdf]'))) { dialog(`<div class="panel pdfview"><div class="pills" style="justify-content:space-between"><b>${esc(el.dataset.name)}</b><span class="pills"><a class="btn sm" href="${el.dataset.pdf}" target="_blank" rel="noopener">全螢幕打開</a><button class="btn sm" data-close>關閉</button></span></div><iframe src="${el.dataset.pdf}" title="PDF"></iframe></div>`); return; }
   if ((el = q('[data-dels]'))) { await idb.del(el.dataset.dels); drawShots(); return; }
   if ((el = q('[data-delc]'))) { if (confirmBox(el, '再按一次刪除')) { P2.custom = P2.custom.filter(x => x.id !== el.dataset.delc); saveP(); render(); } return; }
@@ -602,7 +698,7 @@ app.addEventListener('click', async e => {
 document.addEventListener('change', e => { const c = e.target.closest?.('[data-tdone]'); if (!c) return; const t = S.todos.find(x => x.id === c.dataset.tdone); t.done = c.checked; t.u = now(); save(); render(); });
 document.addEventListener('click', e => { const t = e.target.closest?.('[data-go]'); if (!t) return; e.preventDefault(); go(t.dataset.go); });
 
-const VIEWS = { ov: [viewOv], decide: [viewDecide, bindDecide], booking: [viewBooking, bindBooking], todo: [viewTodo, bindTodo], money: [viewMoney, bindMoney], tax: [viewTax, bindTax], settings: [viewSettings, bindSettings] };
+const VIEWS = { ov: [viewOv], decide: [viewDecide, bindDecide], booking: [viewBooking, bindBooking], todo: [viewTodo, bindTodo], money: [viewMoney, bindMoney], tax: [viewTax, bindTax], coupon: [viewCoupon, bindCoupon], settings: [viewSettings, bindSettings] };
 let current = null;
 /* 排版:最後一行不要只剩一兩個字。每段最後 5 個字綁在一起換行;工具頁標題下的說明以一句為單位換行 */
 const TAIL = 5;
@@ -643,4 +739,6 @@ if (!(DAYIDS.includes(init) || VIEWS[init])) { const j = new Date(now() + 9 * 36
 go(init); startTick(); pull();
 /* 離線:上架到 GitHub Pages 後,打開過一次就會把整個網站存起來,沒網路也能看 */
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=' + VER).catch(() => {}); } catch (e) {}
+/* 不管停在哪一頁,都先把優惠券存好,到日本才不用再下載 */
+if (self.caches && location.protocol === 'https:') setTimeout(() => saveCoupons(), 2500);
 }

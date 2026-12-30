@@ -26,6 +26,7 @@ kbk-trip-2027/
 - **新增地點**:先在 `places` 加一筆 `代號:{n:'名稱', la:緯度, lo:經度, q:'Google 地圖搜尋字'}`,再到那天的 `items` 用 `p:'代號'`。
 - **路線圖**:每天的 `route.nodes` 是圖上的點,`legs` 是點和點之間的交通(`m` 是 drive/walk/subway)。改了點之後要重跑 `tools/mkgeo.js`(用法寫在檔案最上面)。點擠在一起時,可以像 2/12 那樣用 `inset` 把那一區放大畫在旁邊。
 - **退稅頁**:店家手續費和官方連結在 `js/data.js` 的 `tax`;規則文字和試算在 `js/app.js` 的 `viewTax`、`taxCalc`。
+- **優惠券頁**:券的資料、期限、原圖網址和條碼位置在 `js/data.js` 的 `coupons`。原圖不放進 repo,每支手機打開網站時自己下載,存在瀏覽器的 `kbk-coupon` 快取,`sw.js` 負責離線時拿出來。加新的圖床網域時,`sw.js` 的 `COUPON_HOSTS` 也要加。
 - **待辦預設值**:`todos`,`owners` 可以放多個人,例如 `['kiwi','lica']`。網頁上新增、修改的待辦存在手機裡。改已經上架的待辦時,要在那筆加上或更新 `u`(毫秒時間),大家的手機才會換成新內容。
 
 ## 在 VS Code 預覽
