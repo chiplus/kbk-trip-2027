@@ -552,7 +552,7 @@ function viewTax() {
   return h + '</div></div>';
 }
 function bindTax() {
-  const upd = () => { taxIn = { g: $('#tx-g').value, f: $('#tx-f').value, way: $('#tx-way').value, pct: $('#tx-pct').value }; $('#tx-pw').hidden = taxIn.way !== 'own'; $('#tx-out').innerHTML = taxOut(); };
+  const upd = () => { taxIn = { g: $('#tx-g').value, f: $('#tx-f').value, way: $('#tx-way').value, pct: $('#tx-pct').value }; $('#tx-pw').hidden = taxIn.way !== 'own'; $('#tx-out').innerHTML = taxOut(); tidy($('#tx-out')); };
   ['g', 'f', 'way', 'pct'].forEach(k => $('#tx-' + k).oninput = upd);
 }
 
@@ -602,10 +602,27 @@ document.addEventListener('click', e => { const t = e.target.closest?.('[data-go
 
 const VIEWS = { ov: [viewOv], decide: [viewDecide, bindDecide], booking: [viewBooking, bindBooking], todo: [viewTodo, bindTodo], money: [viewMoney, bindMoney], tax: [viewTax, bindTax], settings: [viewSettings, bindSettings] };
 let current = null;
+/* 排版:最後一行不要只剩一兩個字。每段最後 5 個字綁在一起換行;工具頁標題下的說明以一句為單位換行 */
+const TAIL = 5;
+function tidy(root = app) {
+  $$('.tool-hero .mood', root).forEach(m => { if (!m.children.length) m.innerHTML = m.textContent.split(/([^,。]*[,。])/).filter(Boolean).map(t => `<span class="cl">${esc(t)}</span>`).join(''); });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), last = new Map(); let n;
+  while ((n = w.nextNode())) {
+    if (!n.data.trim() || n.parentElement.closest('svg,select,textarea,pre,.btn,#cd,.cl,.nb')) continue;
+    let b = n.parentElement; while (b !== root && getComputedStyle(b).display === 'inline') b = b.parentElement;
+    last.set(b, n);
+  }
+  last.forEach((t, b) => {
+    if (b.textContent.trim().length <= TAIL + 2) return;
+    const chars = [...t.data.trimEnd()], tail = chars.splice(-TAIL - (chars.slice(-TAIL).join('').match(/\s/g) || []).length).join(''), box = document.createElement('span'), nb = document.createElement('span');
+    nb.className = 'nb'; nb.textContent = tail; box.append(chars.join(''), nb); t.replaceWith(box);
+  });
+}
 function render() {
   const id = current, y = scrollY, di = DAYIDS.indexOf(id);
   app.innerHTML = di >= 0 ? viewDay(di) : VIEWS[id][0]();
   if (di < 0) VIEWS[id][1]?.();
+  tidy();
   document.body.dataset.theme = di >= 0 ? id : 'ov';
   const meta = $('meta[name="theme-color"]'); if (meta) meta.content = THEME_META[di >= 0 ? id : 'ov'];
   buildNav(id); markNow(); tick(); scrollTo(0, y);

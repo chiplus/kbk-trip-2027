@@ -455,3 +455,10 @@ pre.copy{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:
 .tax-yn li{margin:4px 0}
 .howto p{margin:0 0 6px}
 .howto code{background:var(--soft);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+
+/* 換行:標題和說明的每行長度平均,最後一行不落單 */
+.hero h1,.hero .mood,.dcard b{text-wrap:balance}
+.hero.tool-hero .mood{text-wrap:wrap}
+.nb,.btn.del,#mn-add,.card h2 .sub{white-space:nowrap}
+.btn.del,#mn-add{flex:none}
+.cl{display:inline-block}
