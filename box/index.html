@@ -3,86 +3,110 @@
 <title>旅遊收藏</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-title" content="旅遊收藏"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1b1714,#f6efe8);--mut:light-dark(#655c54,#b8aba0);--line:light-dark(#ddd5cd,#40372f);--field:light-dark(#fff,#241e19);--top:light-dark(#f58220,#b9540a);--topink:light-dark(#1b1714,#fff);--blue:light-dark(#1f3fae,#9db4ff);--onblue:light-dark(#fff,#121a38)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#12283a;--mut:#566877;--line:#d9e2e8;--sky:#8fd6f7;--soft:#e6f5fd;--sun:#ffd447;--red:#d8391d;--belt:#22384a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.in{max-width:1000px;margin:auto;padding-inline:max(16px,4vw)}
-header{background:var(--top);color:var(--topink);padding-block:clamp(22px,4vw,44px)}
-h1{margin:0 0 4px;font-size:clamp(32px,6vw,48px);line-height:1.1;font-weight:900}
-header p{margin:0 0 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,#tabs button,.name{font-family:Huninn,"Noto Sans TC","PingFang TC",sans-serif;font-weight:400}
+.in{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.25}
+h2{margin:0;font-size:21px;line-height:1.45;overflow-wrap:anywhere}
+p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-textarea,input,select{width:100%;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
-#phone,#pick{border-color:currentColor}
-header textarea{border-color:light-dark(#1b1714,#f6efe8);min-height:104px;display:block;resize:vertical}
-button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:8px;background:transparent;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.go{background:#1b1714;color:#fff;border-color:#1b1714}
-.pri{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header .row{margin-top:12px}
-#got{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
-#msg{flex:1 1 220px;font-weight:700}
-#tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:20px 12px}
-#sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mut);padding-bottom:8px}
-#list{list-style:none;margin:0;padding:0 0 60px}
-#list>li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
-.stamp{width:76px;height:76px;border:3px solid var(--blue);border-radius:50%;color:var(--blue);display:grid;place-content:center;text-align:center;line-height:1.15;outline:1px solid var(--blue);outline-offset:-8px;transform:rotate(-7deg)}
-.stamp b{font-size:20px;font-weight:900}.stamp span{font-size:13px;font-weight:700}
-li.wait .stamp{border-style:dashed;outline:0;color:var(--mut);border-color:var(--mut)}
-h2{margin:0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
-li p{margin:4px 0;max-width:68ch;overflow-wrap:anywhere}
-.meta{color:var(--mut);font-size:14px}
-.note{font-weight:700}
-.act{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
-.act a,.act button{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-li .rate b{margin-right:8px;color:var(--blue)}li .rate a{color:inherit}li .cost{font-weight:700}li .cost b{margin-right:8px;color:var(--blue)}
-.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:600px;margin:10px 0 4px}
-.pics button{padding:0;border:0;min-height:0;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--line)}.pics img{display:block;width:100%;height:100%;object-fit:cover}
-#view{width:min(760px,calc(100vw - 24px));padding:12px}#view img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:8px}#view p{margin:10px 4px 0;font-size:14px}#view a{color:var(--blue)}#view .row{margin-top:12px;justify-content:space-between}#view .row .row{margin:0}
-#empty{padding:44px 0 80px;max-width:60ch}#empty h2{margin-bottom:8px}
-dialog{width:min(560px,calc(100vw - 24px));border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#000a}
-dialog label{display:block;margin-top:12px;font-weight:700;font-size:14px}dialog label>*{font-weight:400;font-size:16px;margin-top:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-dialog .row{margin-top:18px}summary{font-weight:700;cursor:pointer;padding:10px 0}details{margin-top:12px}dialog ol{padding-left:1.4em;margin:8px 0}dialog li{margin:8px 0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1714;color:#fff;border:1px solid #fff5;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
-#toast button{border-color:#fff8}
-#tabs{display:flex;gap:8px;margin:14px 0}
-#tabs button{flex:0 1 auto;border-color:currentColor}#tabs [aria-pressed=true]{background:#1b1714;color:#fff;border-color:#1b1714}
-#glist{list-style:none;margin:0;padding:8px 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
-#glist .pic{display:grid;place-content:center;aspect-ratio:1;width:100%;border-radius:10px;overflow:hidden;background:light-dark(#fdebd8,#33261a);color:var(--mut);text-align:center;font-weight:700;padding:12px}
-#glist .pic.has{padding:0;background:#fff;display:block}#glist img{display:block;width:100%;height:100%;object-fit:contain}
-#glist h2{font-size:17px;margin-top:10px}#glist .act{gap:0 14px}#glist details{margin:0}#glist summary{color:var(--blue);min-height:44px}#glist .got .pic{opacity:.45}#glist .got h2{text-decoration:line-through}
-li.head{display:flex!important;align-items:baseline;gap:10px;grid-column:1/-1}.head h2{font-size:24px!important;font-weight:900;margin:0!important}.head span{color:var(--mut)}
-#list>li.head{padding:30px 0 12px;border-top:0}#list>li.head+li{border-top:3px solid var(--ink)}#glist .head{border-bottom:3px solid var(--ink);padding:14px 0 8px}
-#glist .cut img{object-fit:cover}
-#tip{margin:0 0 8px;color:var(--mut);max-width:68ch}
-@media(max-width:600px){#glist{grid-template-columns:1fr 1fr;gap:22px 14px}#glist h2{font-size:16px}#tools{grid-template-columns:1fr 1fr}#tools>:first-child{grid-column:1/-1}#list>li{grid-template-columns:62px minmax(0,1fr);gap:12px}.stamp{width:62px;height:62px;outline-offset:-6px}.stamp b{font-size:16px}#list>li>div:last-child{display:contents}#list>li:not(.head)>div:last-child>*{grid-column:1/-1}#list>li:not(.head)>div:last-child>.top{grid-column:2;align-self:center}#list>li:not(.head){row-gap:4px}}
-#trip{border-color:currentColor}
-#gate{min-height:100vh;background:var(--top);color:var(--topink);padding-block:clamp(28px,8vw,72px)}#gate p{max-width:46ch}
-#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:22px 0;padding:0;list-style:none}
-#tiles button{width:100%;aspect-ratio:1;border:0;border-radius:16px;font-size:22px;font-weight:900;color:#1b1714;overflow-wrap:anywhere;padding:10px}#tiles .new{background:none;border:3px dashed currentColor;color:inherit;font-size:18px}
-#gform2{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px;max-width:420px}#gform2 h2{margin:0 0 10px;font-size:22px}#gform2 label{display:block;margin-bottom:12px;font-weight:700}#g-pin{letter-spacing:.5em;font-size:24px;text-align:center}#gmsg{min-height:1.6em;margin:8px 0 0}
-#who{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:700}#who button{border-color:currentColor;min-height:44px}
+button{min-height:48px;padding:10px 22px;border:0;border-radius:999px;background:var(--soft);font-weight:700;cursor:pointer}
+button:hover{filter:brightness(.97)}button:disabled{opacity:.5;cursor:default}
+.go,.pri{background:var(--red);color:#fff}
+textarea,input,select{width:100%;background:#fff;color:var(--ink);border:1.5px solid #b9c8d2;border-radius:14px;padding:12px 16px;min-height:52px}
+select{appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23566877' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center}
+textarea{display:block;resize:vertical;line-height:1.7}::placeholder{color:#6d7f8c;opacity:1}
+:focus-visible{outline:3px solid #0b6fae;outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:#0b6fae;box-shadow:0 0 0 4px #0b6fae2e}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sky{background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420' fill='%23fff'%3E%3Cg opacity='.75'%3E%3Cpath d='M90 120a26 26 0 0 1 8-51 40 40 0 0 1 76-8 30 30 0 0 1 38 59z'/%3E%3Cpath d='M620 90a20 20 0 0 1 5-39 31 31 0 0 1 59-6 23 23 0 0 1 30 45z'/%3E%3Cpath d='M380 300a18 18 0 0 1 5-35 28 28 0 0 1 53-5 21 21 0 0 1 27 40z'/%3E%3C/g%3E%3C/svg%3E") 50% 0/900px 420px}
+
+/* 選行李箱 */
+#gate{min-height:100svh;padding-block:clamp(56px,11vh,120px) 80px;text-align:center}
+#gate h1{font-size:clamp(40px,9vw,64px)}#gintro{margin-top:12px;font-size:18px}
+#tiles{--h:236px;list-style:none;margin:56px calc(50% - 50vw) 0;padding:0 20px;display:flex;flex-wrap:wrap;justify-content:center;background:repeating-linear-gradient(transparent 0 186px,var(--belt) 186px 204px,#3b566b 204px 212px,transparent 212px var(--h))}
+#tiles li{width:172px;height:var(--h)}
+#tiles button{position:relative;display:block;width:148px;height:190px;margin:auto;padding:0;background:none;border-radius:20px;transition:transform .2s}
+#tiles button:hover{transform:translateY(-8px);filter:none}
+.case{display:block;width:100%;height:100%}
+.name{position:absolute;left:21px;right:21px;top:80px;height:62px;display:grid;place-content:center;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.new .name{top:98px;font-size:17px}
+#gform2{background:#fff;border-radius:28px;padding:36px clamp(24px,7vw,44px) 40px;width:min(440px,100%);margin:48px auto 0;text-align:left}
+#gh{display:flex;align-items:center;gap:16px;font-size:26px;margin-bottom:32px}#gh .case{width:44px;height:56px;flex:none}
+#gform2 label{display:block;margin-bottom:28px;font-weight:700}#gform2 label>input,.pin{margin-top:10px}
+.pin{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pin i{height:68px;border:1.5px solid #b9c8d2;border-radius:16px;display:grid;place-content:center;font:700 28px/1 inherit;font-style:normal}
+.pin i.on{border-color:#0b6fae;box-shadow:0 0 0 4px #0b6fae2e}.pin input{position:absolute;inset:0;height:100%;opacity:0;font-size:16px}
+#gform2 .row{margin-top:36px}#gok{flex:1}#gmsg{min-height:1.8em;margin-top:24px;font-weight:700}
+
+/* 收藏頁 */
+header{padding-block:22px 92px}
+#who{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px}#who button{background:#ffffff8c;padding:8px 18px;min-height:44px;font-size:15px}
+#title{display:flex;align-items:center;gap:18px;margin-top:28px}#title .case{width:58px;height:74px;flex:none}
+#tabs{display:inline-flex;margin-top:28px;padding:5px;border-radius:999px;background:#ffffff8c}
+#tabs button{background:none;font-size:18px;padding:8px 24px}#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#addbox{margin-top:-64px;background:#fff;border-radius:28px;padding:clamp(22px,4vw,36px);box-shadow:0 14px 40px #12283a1f}
+#hint{color:var(--mut);margin-bottom:18px}#addbox textarea{min-height:116px}#addbox .row{margin-top:18px}
+#msg{flex:1 1 200px;font-weight:700;font-size:15px}#got{margin-top:16px;font-size:15px;overflow-wrap:anywhere}
+#tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;padding-top:48px}
+#sum,#tip{color:var(--mut);font-size:15px}#sum{padding-top:18px}
+#list,#glist{list-style:none;margin:0;padding:0 0 96px;display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#glist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.head{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;padding-top:36px}.head h2{font-size:28px}.head span{color:var(--mut);font-size:15px}
+.card{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:24px;overflow:hidden;background:#fff}
+.body{display:flex;flex-direction:column;flex:1;padding:22px 24px 16px}.body>*+*{margin-top:12px}
+.body p{overflow-wrap:anywhere}
+.tags:empty{display:none}.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{padding:3px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:700}.tags .day{background:var(--sun)}
+.body h2+.meta{margin-top:4px}.meta{color:var(--mut);font-size:15px}
+.note{background:#fff4c9;border-radius:14px;padding:10px 14px;font-size:16px}
+.cost b,.rate b{display:block;font-size:15px}.rate a{color:inherit}.rate,.cost{font-size:16px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto!important;padding-top:14px}
+.act a,.act button{min-height:44px;display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;background:var(--soft);color:inherit;font-weight:700;font-size:15px;text-decoration:none}
+details.more{margin-top:4px}.more summary{list-style:none;min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:15px;font-weight:700}.more summary::-webkit-details-marker{display:none}.more summary::after{content:"";width:8px;height:8px;margin:-4px 0 0 10px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.more[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.more .act{padding:4px 0 10px}
+.pics{display:grid;grid-template-columns:2fr 1fr;grid-auto-rows:88px;gap:3px}.pics button{padding:0;border-radius:0;min-height:0;background:var(--soft);overflow:hidden}.pics button:first-child{grid-row:span 2}.pics button:only-child{grid-column:1/-1}.pics button:nth-child(2):last-child{grid-row:span 2}
+.pics img{display:block;width:100%;height:100%;object-fit:cover}
+.pic{display:grid;place-content:center;aspect-ratio:1;background:var(--soft);color:var(--mut);text-align:center;font-weight:700;font-size:15px;padding:16px}.pic.has{display:block;padding:14px;background:#fff}.pic img{display:block;width:100%;height:100%;object-fit:contain}.pic.cut{padding:0}.pic.cut img{object-fit:cover}
+#glist .body{padding:18px 20px 12px}#glist h2{font-size:19px}.got .pic{opacity:.4}.got h2{text-decoration:line-through}
+#empty{padding:72px 0 120px;text-align:center}#empty h2{font-size:28px;margin-bottom:12px}#eb{max-width:30em;margin:auto;color:var(--mut)}
+
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100svh - 40px);border:0;border-radius:28px;padding:clamp(24px,5vw,40px);color:var(--ink)}
+dialog::backdrop{background:#12283a99}
+dialog h2{font-size:26px;margin-bottom:12px}dialog label{display:block;margin-top:24px;font-weight:700;font-size:16px}dialog label>*{font-weight:400;font-size:17px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}dialog .row{margin-top:32px}
+dialog ol{padding-left:1.5em;margin:20px 0}dialog li{margin:14px 0;padding-left:4px}dialog p+label{margin-top:24px}dialog summary{font-weight:700;cursor:pointer;padding:12px 0}#setup details,#setup .row+p,#dcopy{margin-top:20px}
+#h-n{flex:1 1 100%}#h-n:empty{display:none}
+#view{width:min(820px,calc(100vw - 24px));padding:16px}#view img{display:block;width:100%;max-height:68svh;object-fit:contain;border-radius:16px}#view p{margin:14px 6px 0;font-size:15px}#view a{color:inherit}#view .row{margin-top:16px;justify-content:space-between}#view .row .row{margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 10px 10px 22px;min-height:60px;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:#ffffff2b;flex:none}#toast #undo[hidden]+*{margin:0}
+@media(max-width:640px){#tools{grid-template-columns:1fr 1fr}#tools>:first-child{grid-column:1/-1}#title{margin-top:20px}#tabs{display:flex}#tabs button{flex:1;padding-inline:8px}#glist{grid-template-columns:1fr 1fr;gap:18px 14px}#glist .body{padding:14px 14px 8px}#glist h2{font-size:17px}#glist .act a,#glist .act button{padding-inline:14px}.pic.has{padding:8px}#who{justify-content:flex-start}#tiles li{width:164px}#add,#pick{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button{white-space:nowrap}#tiles button{white-space:normal}.name{white-space:pre-line}
+#gate{display:flex;flex-direction:column;padding-bottom:0}#gate .in{width:100%}#tiles{margin-bottom:-24px}
+#floor{flex:1;min-height:90px;background:var(--sun);display:none}#tiles:not([hidden])~#gmsg:empty{display:none}#gate:has(#tiles:not([hidden])) #floor{display:block}#gform2:not([hidden])~#gmsg{padding-bottom:48px}
+.tags .need{background:var(--red);color:#fff}.tags .got1{background:var(--ink);color:#fff}.tags .done{background:#bdeccb}
+.why{font-weight:700}.act .pri{background:var(--red);color:#fff}
+#needs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:32px;padding:18px 24px;border-radius:20px;background:#ffe5df;font-weight:700}#needs button{background:var(--red);color:#fff;margin-left:auto}
+#h-why{margin-top:8px;font-weight:700;color:var(--red)}
+@media(max-width:640px){#msg{flex:1 1 100%}#needs button{margin-left:0;width:100%}}
 </style></head><body>
-<section id="gate"><div class="in"><h1>旅遊收藏</h1><p id="gintro">點自己的小方格,輸入四位數密碼。</p><ul id="tiles"></ul>
-<form id="gform2" hidden><h2 id="gh"></h2><label id="gnl">名字<input id="g-name" maxlength="12" autocomplete="off"></label><label>四位數密碼<input id="g-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
-<div class="row"><button class="pri" type="submit" id="gok">進去</button><button type="button" id="gback">返回</button></div></form><p id="gmsg" role="status"></p></div></section>
-<div id="app" hidden><header><div class="in">
-<div id="who"><span id="whon"></span><button id="out">換人</button></div>
-<h1>旅遊收藏</h1>
+<section id="gate" class="sky"><div class="in"><h1>旅遊收藏</h1><p id="gintro">點自己的行李箱,輸入四位數密碼。</p><ul id="tiles"></ul>
+<form id="gform2" hidden><h2 id="gh"></h2><label id="gnl">名字<input id="g-name" maxlength="12" autocomplete="off"></label><label>四位數密碼<span class="pin"><i></i><i></i><i></i><i></i><input id="g-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></span></label>
+<div class="row"><button class="pri" type="submit" id="gok">進去</button><button type="button" id="gback">返回</button></div></form><p id="gmsg" role="status"></p></div><div id="floor"></div></section>
+<div id="app" hidden><header class="sky"><div class="in">
+<div id="who"><button id="trip">行程設定</button><button id="phone">iPhone 分享設定</button><button id="out">換人</button></div>
+<div id="title"><h1><span id="whon"></span>的旅遊收藏</h1></div>
 <div id="tabs" role="group" aria-label="收藏分類"><button id="t-links" aria-pressed="true">餐廳景點</button><button id="t-goods" aria-pressed="false">必買必吃</button></div>
-<p id="hint">貼上連結,或選 Google 地圖、IG 的截圖,一次可以放很多個。每天晚上九點左右會整理好店名和重點。</p>
-<textarea id="box" aria-label="貼上連結" aria-describedby="hint" placeholder="把連結貼在這裡。連同店名或貼文文字一起貼,會讀得更準。"></textarea>
-<div class="row"><button class="go" id="add" disabled>收進來</button><button id="pick" hidden disabled>選截圖</button><input id="shots" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="選截圖"><div id="msg" role="status">正在連上收藏…</div><button id="trip">行程設定</button><button id="phone">iPhone 分享設定</button></div>
-<p id="got" hidden><span id="gott"></span></p>
 </div></header>
 <main class="in">
+<section id="addbox"><p id="hint">貼上連結,或選 Google 地圖、IG 的截圖,一次可以放很多個。每天晚上九點左右會整理好店名和重點。</p>
+<textarea id="box" aria-label="貼上連結" aria-describedby="hint" placeholder="把連結貼在這裡。連同店名或貼文文字一起貼,會讀得更準。"></textarea>
+<div class="row"><button class="go" id="add" disabled>收進來</button><button id="pick" hidden disabled>選截圖</button><input id="shots" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="選截圖"><div id="msg" role="status">正在連上收藏…</div></div>
+<p id="got" hidden><span id="gott"></span></p></section>
+<div id="needs" hidden role="status"><span id="needt"></span><button type="button" id="needb">去補資料</button></div>
 <div id="tools"><input id="q" type="search" placeholder="搜尋店名、地區、備註" aria-label="搜尋"><select id="fd" aria-label="依日期篩選"></select><select id="fc" aria-label="依主題篩選"></select></div>
 <div id="sum"><span id="count"></span></div>
 <p id="tip" hidden>還沒有圖的商品,晚上九點左右會補上。也可以按「換圖片」自己選。</p>
@@ -120,6 +144,7 @@ li.head{display:flex!important;align-items:baseline;gap:10px;grid-column:1/-1}.h
 </form></dialog>
 <dialog id="help" aria-labelledby="ht"><form id="hform" method="dialog">
 <h2 id="ht">補資料</h2>
+<p id="h-why"></p>
 <p>貼上貼文文字或名稱,或選這篇的截圖。截圖一次可以選很多張。</p>
 <label>貼文文字或名稱<textarea id="h-text" rows="4"></textarea></label>
 <div class="row" id="h-imgl"><button type="button" id="h-pick">選截圖(可多選)</button><button type="button" id="h-clear" hidden>清除</button><span id="h-n" role="status"></span><input id="h-img" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="選截圖"></div>
@@ -178,7 +203,13 @@ const BOX=(()=>{
     const r=await fetch(base+path+'.json',{method,cache:'no-store',...(body===undefined?{}:{body:JSON.stringify(body)})});
     if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{code:'unavailable'});return r.json();
   }
-  const COLORS=['#ffd84d','#9fe0ff','#ffb3c7','#b8ecb0','#d9c2ff','#fff'];
+  const COLORS=['#ffd447','#ff8f7a','#7fd6a6','#c5a8f5','#ffa9c9','#f6f1e4'];
+  // 行李箱:顏色只用上面的固定幾種
+  const CASE=c=>`<svg class="case" viewBox="0 0 148 190" aria-hidden="true"><g fill="none" stroke="#12283a" stroke-width="5" stroke-linejoin="round"><path d="M50 44V9q0-5 5-5h38q5 0 5 5v35"/><path d="M28 176v9M120 176v9" stroke-width="13" stroke-linecap="round"/><rect x="7" y="42" width="134" height="134" rx="22" ${c?`fill="${c}"`:'fill="#ffffff80" stroke-dasharray="11 9"'}/></g>${c?'<path d="M32 46v126M116 46v126" stroke="#12283a" stroke-opacity=".16" stroke-width="7"/><rect x="18" y="76" width="112" height="70" rx="13" fill="#fff" stroke="#12283a" stroke-width="3"/>':'<path d="M74 62v30M59 77h30" stroke="#12283a" stroke-width="6" stroke-linecap="round"/>'}</svg>`;
+  const color=id=>COLORS[Object.entries(people).sort((a,b)=>a[1].at-b[1].at).findIndex(x=>x[0]===id)%COLORS.length];
+  const caseEl=c=>{const t=document.createElement('template');t.innerHTML=CASE(c);return t.content.firstChild};
+  const pinBoxes=()=>{const v=$('g-pin').value,on=document.activeElement===$('g-pin');document.querySelectorAll('.pin i').forEach((x,i)=>{x.textContent=v[i]||'';x.className=on&&i===Math.min(v.length,3)?'on':''})};
+  for(const e of ['input','focus','blur'])$('g-pin').addEventListener(e,()=>{const c=$('g-pin').value.replace(/\D/g,'');if(c!==$('g-pin').value)$('g-pin').value=c;pinBoxes()});
   let me=null,enter,people={};const ready=new Promise(ok=>enter=ok);
   const hash=async(id,pin)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode([secret,id,pin].join('|'))))].map(x=>x.toString(16).padStart(2,'0')).join('');
   const msg=t=>$('gmsg').textContent=t;
@@ -218,7 +249,7 @@ const BOX=(()=>{
 
   async function go(id){
     me=id;ls.set('me',{id,pin:people[id].pin});
-    $('whon').textContent=people[id].name;$('gate').hidden=true;$('app').hidden=false;
+    $('whon').textContent=people[id].name;$('title').prepend(caseEl(color(id)));$('gate').hidden=true;$('app').hidden=false;
     const c=ls.get('data-'+id);
     try{await pull()}catch(e){console.error(e);if(!c){$('gate').hidden=false;$('app').hidden=true;msg('連不上收藏,請確認網路再重新整理。');return}data=c;setTimeout(()=>$('msg').textContent='現在連不上,先顯示上次存的內容。',50)}
     setInterval(()=>{if(document.visibilityState==='visible')pull().catch(()=>{})},30000);
@@ -228,11 +259,11 @@ const BOX=(()=>{
   let pick=null,wrong=0;
   function ask(id){
     pick=id;$('gform2').hidden=false;$('tiles').hidden=true;$('gnl').hidden=!!id;$('g-name').value='';$('g-pin').value='';msg('');
-    $('gh').textContent=id?people[id].name:'新增我的小方格';$('gok').textContent=id?'進去':'建立並進去';$(id?'g-pin':'g-name').focus();
+    $('gh').replaceChildren(caseEl(id?color(id):COLORS[Object.keys(people).length%COLORS.length]),id?people[id].name:'新增我的行李箱');$('gintro').hidden=true;pinBoxes();$('gok').textContent=id?'進去':'建立並進去';$(id?'g-pin':'g-name').focus();
   }
   function tiles(){
-    $('gform2').hidden=true;$('tiles').hidden=false;
-    $('tiles').replaceChildren(...Object.entries(people).sort((a,b)=>a[1].at-b[1].at).map(([id,p],i)=>{const b=mk('button',{type:'button',textContent:p.name,onclick:()=>ask(id)});b.style.background=COLORS[i%COLORS.length];return mk('li',{},b)}),mk('li',{},mk('button',{type:'button',className:'new',textContent:'+ 新增我的小方格',onclick:()=>ask(null)})));
+    $('gform2').hidden=true;$('tiles').hidden=false;$('gintro').hidden=false;
+    $('tiles').replaceChildren(...Object.entries(people).sort((a,b)=>a[1].at-b[1].at).map(([id,p],i)=>{return mk('li',{},mk('button',{type:'button',onclick:()=>ask(id)},caseEl(COLORS[i%COLORS.length]),mk('span',{className:'name',textContent:p.name})))}),mk('li',{},mk('button',{type:'button',className:'new',onclick:()=>ask(null)},caseEl(''),mk('span',{className:'name',textContent:'新增\n我的行李箱'}))));
   }
   $('gback').onclick=()=>{msg('');tiles()};
   $('out').onclick=()=>{ls.set('me',null);location.reload()};
@@ -244,7 +275,7 @@ const BOX=(()=>{
     $('gok').disabled=true;
     try{
       if(pick){
-        if(await hash(pick,pin)!==people[pick].pin){if(++wrong%5===0){msg('錯太多次了,等 30 秒再試。');await new Promise(r=>setTimeout(r,30000))}$('g-pin').value='';msg('密碼不對,再試一次。')}
+        if(await hash(pick,pin)!==people[pick].pin){if(++wrong%5===0){msg('錯太多次了,等 30 秒再試。');await new Promise(r=>setTimeout(r,30000))}$('g-pin').value='';pinBoxes();msg('密碼不對,再試一次。')}
         else await go(pick);
       }else{
         const id='p'+newId(),p={name,pin:await hash(id,pin),at:Date.now()};
@@ -284,9 +315,19 @@ const THEMES={links:[['拉麵麵食','美食'],['燒肉牛排','美食'],['串�
 const names=k=>THEMES[k].map(x=>x[0]),catOf=x=>(THEMES.links.find(y=>y[0]===x)||[,'其他'])[1];
 const themeOf=d=>names(d.g?'goods':'links').includes(d.theme)?d.theme:d.g?'其他':d.cat==='美食'?'其他美食':(THEMES.links.find(x=>x[1]===d.cat)||['其他'])[0];
 // 依主題排好,每組前面放一個標題;等晚上整理的放最前面
+const needs=d=>!busy.has(d.id)&&(d.status==='fail'||d.status==='wait'&&/instagram/.test(d.url||'')&&!d.hint&&!d.shots);
+const whyOf=d=>d.status==='fail'?d.why||'看不出是哪裡,請補上名稱或截圖。':/instagram/.test(d.url||'')&&needs(d)?'IG 不讓外面讀貼文,請補上這篇的截圖,或貼上貼文文字。':'已經存好了,你不用做什麼。晚上九點左右會整理好。';
+const gotText=d=>[d.hint?'文字':'',d.shots?d.shots+' 張截圖':'',d.url?'連結':''].filter(Boolean).join('、');
+const fresh=d=>d.doneAt&&Date.now()-d.doneAt<36e5*36;
+const stateTag=d=>busy.has(d.id)?el('span',{textContent:busy.get(d.id)}):needs(d)?el('span',{className:'need',textContent:'要補資料'}):d.status!=='ok'?el('span',{className:'got1',textContent:'已收到'}):d.again?el('span',{className:'got1',textContent:'今晚再整理'}):fresh(d)?el('span',{className:'done',textContent:'剛整理好'}):null;
+function drawNeeds(){
+  const a=items.filter(needs).length,b=goods.filter(needs).length,t=[a?`餐廳景點 ${a} 筆`:'',b?`必買必吃 ${b} 筆`:''].filter(Boolean).join('、');
+  $('needs').hidden=!t;$('needt').textContent=t+'要請你補資料,補了才能整理。';
+  $('needb').onclick=()=>{$('q').value='';if(tab==='links'?!a:!b)setTab(a?'links':'goods');$('fd').value=$('fc').value='';draw();document.querySelector((tab==='goods'?'#glist':'#list')+' .head')?.scrollIntoView({behavior:'smooth',block:'start'})};
+}
 function grouped(s,k){
   const out=[],put=(h,a)=>{if(a.length)out.push({id:'h:'+k+h,head:h,n:a.length},...a)};
-  put('等晚上整理',s.filter(d=>d.status!=='ok'));
+  put('要請你補資料',s.filter(needs));put('已收到,今晚整理',s.filter(d=>d.status!=='ok'&&!needs(d)));
   for(const h of names(k))put(h,s.filter(d=>d.status==='ok'&&themeOf(d)===h));
   return out;
 }
@@ -439,6 +480,7 @@ const name=d=>d.title||(d.kind==='shot'?'畫面上的地點':d.kind==='ig'?'Inst
 const link=(t,u)=>/^https:\/\//.test(u)?el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}):null;
 const btn=(t,f)=>el('button',{type:'button',textContent:t,onclick:f});
 const pics=BOX.setPic;
+const helpBtn=d=>{const x=btn(needs(d)?'補資料':'再補一點',()=>openHelp(d.id));if(needs(d))x.className='pri';return x};
 // 介紹用的圖片,點開看大圖;圖片由整理的人補,來源寫在下面
 const credit=p=>link(p.by||'來源',p.src||'')||(p.by||'');
 function picsOf(d){
@@ -454,20 +496,20 @@ let vp=null;
 function openPic(d,a,i){vp={d,a,i};pics($('v-img'),a[i].id);$('v-img').alt=`${name(d)} 第 ${i+1} 張`;$('v-by').replaceChildren(`${name(d)},${i+1} / ${a.length}。圖片來源:`,credit(a[i]));if(!$('view').open)$('view').showModal()}
 for(const [b,n] of [['v-prev',-1],['v-next',1]])$(b).onclick=()=>vp&&openPic(vp.d,vp.a,(vp.i+n+vp.a.length)%vp.a.length);
 $('v-close').onclick=()=>$('view').close();$('view').onclick=e=>{if(e.target===$('view'))$('view').close()};$('view').onclose=()=>vp=null;
+const more=(...k)=>el('details',{className:'more'},el('summary',{textContent:'更多'}),el('div',{className:'act'},...k));
 function row(d){
   const b=busy.get(d.id),ok=d.status==='ok',m=mapUrl(d);
-  return el('li',{className:ok?'':'wait'},
-    el('div',{className:'stamp'},el('b',{textContent:d.day||'未排'}),el('span',{textContent:d.cat||'其他'})),
-    el('div',{},el('div',{className:'top'},el('h2',{textContent:name(d)}),
-      el('div',{className:'meta',textContent:[KIND[d.kind],d.area,d.address].filter(Boolean).join(' · ')})),
-      picsOf(d),
-      d.summary?el('p',{textContent:d.summary}):null,
-      d.cost?el('p',{className:'cost'},el('b',{textContent:'花費'}),d.cost):null,
-      d.rate?.g?score('Google',d.rate.g,m):null,d.rate?.t?score('Tabelog',d.rate.t,d.rate.t.u):null,
-      d.note?el('p',{className:'note',textContent:d.note}):null,
-      b?el('p',{className:'meta',textContent:b}):!ok?el('p',{className:'meta',textContent:d.why||'等晚上整理。'}):null,
-      el('div',{className:'act'},d.kind!=='map'&&d.url?link('打開'+KIND[d.kind],d.url):null,m?link('在地圖打開',m):null,
-        b?null:btn(ok?'重新整理內容':'補資料',()=>openHelp(d.id)),btn('編輯',()=>openEdit(d.id)),b?null:btn('移到必買必吃',()=>toGoods(d)),btn('刪除',()=>del(d.id)))));
+  return el('li',{className:'card'},picsOf(d),el('div',{className:'body'},
+    el('div',{className:'tags'},stateTag(d),d.day?el('span',{className:'day',textContent:d.day}):null,ok?el('span',{textContent:themeOf(d)}):null),
+    el('h2',{textContent:name(d)}),
+    el('p',{className:'meta',textContent:(ok?[d.area,d.address]:[KIND[d.kind]]).filter(Boolean).join(' · ')}),
+    d.summary?el('p',{textContent:d.summary}):null,
+    d.cost?el('p',{className:'cost'},el('b',{textContent:'花費'}),d.cost):null,
+    d.rate?.g?score('Google',d.rate.g,m):null,d.rate?.t?score('Tabelog',d.rate.t,d.rate.t.u):null,
+    d.note?el('p',{className:'note',textContent:d.note}):null,
+    !b&&!ok?el('p',{className:'why',textContent:whyOf(d)}):null,!b&&!ok&&gotText(d)?el('p',{className:'meta',textContent:'收到的內容:'+gotText(d)}):null,
+    el('div',{className:'act'},m?link('看地圖',m):null,d.kind!=='map'&&d.url?link(d.kind==='ig'?'看 IG 貼文':'看網頁',d.url):null,b||ok?null:helpBtn(d)),
+    more(btn('編輯',()=>openEdit(d.id)),b||!ok?null:btn('請人再整理一次',()=>openHelp(d.id)),b?null:btn('移到必買必吃',()=>toGoods(d)),btn('刪除',()=>del(d.id)))));
 }
 function shown(){
   const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,fc=$('fc').value;
@@ -481,12 +523,13 @@ function sync(L,s,make){
   [...L.children].forEach(n=>keep.has(n)||n.remove());
 }
 function draw(){
+  drawNeeds();
   if(tab==='goods')return drawGoods();
   if(!loaded)return;
   const s=shown(),L=$('list');
   sync(L,grouped(s,'links'),row);
   const un=items.filter(d=>d.status!=='ok'&&!busy.has(d.id)).length;
-  $('count').textContent=items.length?(s.length===items.length?`共 ${items.length} 筆`:`${s.length} / ${items.length} 筆`)+(un?`,${un} 筆等晚上整理`:''):'';
+  $('count').textContent=items.length?(s.length===items.length?`共 ${items.length} 筆`:`${s.length} / ${items.length} 筆`)+(un?`,${un} 筆還在處理`:''):'';
   $('tools').hidden=!items.length;$('empty').hidden=!!s.length;
   if(!s.length){$('et').textContent=items.length?'沒有符合的收藏':'還沒有收藏';
     $('eb').textContent=items.length?'換個關鍵字或篩選條件。':'先按「行程設定」填要去哪裡,再把 Google 地圖或 IG 的連結貼到上面,就會出現在這裡。'}
@@ -499,7 +542,7 @@ $('h-pick').onclick=()=>$('h-img').click();$('h-clear').onclick=()=>setPicked([]
 $('h-img').onchange=()=>{addPicked($('h-img').files);$('h-img').value=''};
 $('h-text').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&lim.images){e.preventDefault();addPicked(f)}});
 const helpItem=id=>items.find(x=>x.id===id)||goods.find(x=>x.id===id);
-function openHelp(id,t=''){const d=helpItem(id);if(!d)return;helpId=id;$('h-text').value=t;setPicked(kept.get(id)||[]);$('h-imgl').hidden=!lim.images;$('help').showModal()}
+function openHelp(id,t=''){const d=helpItem(id);if(!d)return;helpId=id;$('h-why').textContent=d.status==='ok'?'':whyOf(d);$('h-text').value=t;setPicked(kept.get(id)||[]);$('h-imgl').hidden=!lim.images;$('help').showModal()}
 async function del(id){const d=helpItem(id);if(!d)return;try{await db.doc(area+(d.g?'goods/':'links/')+id).delete();gone=d;toast('已刪除「'+name(d)+'」',true)}catch(e){err(e)}}
 $('undo').onclick=async()=>{if(!gone)return;const {id,g,...v}=gone;gone=null;$('toast').hidden=true;try{await db.doc(area+(g?'goods/':'links/')+id).set(v)}catch(e){err(e)}};
 $('form').onsubmit=async e=>{e.preventDefault();const d=items.find(x=>x.id===edit);if(!d)return $('dlg').close();
@@ -523,7 +566,7 @@ function setTab(t){
   $('t-links').setAttribute('aria-pressed',!g);$('t-goods').setAttribute('aria-pressed',g);
   $('hint').textContent=HINT[t];$('box').placeholder=HOLD[t];$('q').placeholder=g?'搜尋商品、店家、備註':'搜尋店名、地區、備註';
   $('fd').setAttribute('aria-label',g?'依店家篩選':'依日期篩選');
-  $('list').hidden=g;$('glist').hidden=!g;$('tip').hidden=!g;$('phone').hidden=g;showShots();draw();
+  $('list').hidden=g;$('glist').hidden=!g;$('tip').hidden=!g;showShots();draw();
 }
 $('t-links').onclick=()=>setTab('links');$('t-goods').onclick=()=>setTab('goods');
 function showShots(){$('pick').textContent=tab==='goods'&&shots.length?`已選 ${shots.length} 張,再加`:'選截圖'}
@@ -553,16 +596,15 @@ function shrink(im,x,y,w,h,max=700,q=.85){
 }
 function gcard(d){
   const b=busy.get(d.id),ok=d.status==='ok',q=encodeURIComponent(d.jp||d.title);
-  const pic=el('div',{className:'pic'+(d.img?' has':'')+(d.imgFrom==='shot'?' cut':'')},d.img?pics(el('img',{alt:gname(d),onerror(){this.parentNode.className='pic';this.replaceWith('圖片打不開')}}),d.img):ok?'還沒有圖片':b||'等晚上整理');
-  return el('li',{className:d.bought?'got':''},pic,el('h2',{textContent:gname(d)}),
+  const pic=el('div',{className:'pic'+(d.img?' has':'')+(d.imgFrom==='shot'?' cut':'')},d.img?pics(el('img',{alt:gname(d),onerror(){this.parentNode.className='pic';this.replaceWith('圖片打不開')}}),d.img):ok?'圖片今晚補上':b||(needs(d)?'等你補資料':'今晚整理'));
+  return el('li',{className:'card'+(d.bought?' got':'')},pic,el('div',{className:'body'},el('div',{className:'tags'},stateTag(d)),el('h2',{textContent:gname(d)}),
     d.jp&&d.jp!==d.title?el('p',{className:'meta',textContent:d.jp}):null,
     ok?el('p',{className:'meta',textContent:[d.store,d.price].filter(Boolean).join(' · ')}):null,
     d.summary?el('p',{textContent:d.summary}):null,d.note?el('p',{className:'note',textContent:d.note}):null,
-    !ok&&!b?el('p',{className:'meta',textContent:d.why||'等晚上整理。'}):null,
-    el('div',{className:'act'},ok?btn(d.bought?'取消買到':'買到了',()=>patch(d.id,{bought:!d.bought},'goods').catch(err)):b?null:btn('補資料',()=>openHelp(d.id)),
-      ok?link('看網路圖片','https://www.google.com/search?tbm=isch&q='+q):null,!ok&&d.url?link('看原文',d.url):null,ok?null:btn('刪除',()=>del(d.id))),
-    ok?el('details',{},el('summary',{textContent:'更多'}),el('div',{className:'act'},d.url?link('看原文',d.url):null,d.imgFrom==='web'&&d.imgSrc?link('圖片來源',d.imgSrc):null,
-      assets?btn('換圖片',()=>{gpic=d.id;$('gfile').click()}):null,btn('編輯',()=>openGoods(d.id)),btn('刪除',()=>del(d.id)))):null);
+    !ok&&!b?el('p',{className:'why',textContent:whyOf(d)}):null,!b&&!ok&&gotText(d)?el('p',{className:'meta',textContent:'收到的內容:'+gotText(d)}):null,
+    el('div',{className:'act'},ok?btn(d.bought?'取消買到':'買到了',()=>patch(d.id,{bought:!d.bought},'goods').catch(err)):b?null:helpBtn(d)),
+    more(ok?link('看更多圖片','https://www.google.com/search?tbm=isch&q='+q):null,d.url?link('看原文',d.url):null,d.imgFrom==='web'&&d.imgSrc?link('圖片來源',d.imgSrc):null,
+      ok&&assets?btn('換圖片',()=>{gpic=d.id;$('gfile').click()}):null,btn('編輯',()=>openGoods(d.id)),btn('刪除',()=>del(d.id)))));
 }
 function drawGoods(){
   if(!gloaded)return;
@@ -570,7 +612,7 @@ function drawGoods(){
   const s=goods.filter(d=>(!q||[d.title,d.jp,d.store,d.theme,d.summary,d.note,d.hint].join(' ').toLowerCase().includes(q))&&(!fs||d.store===fs)&&(!ft||themeOf(d)===ft));
   sync($('glist'),grouped(s,'goods'),gcard);
   const un=goods.filter(d=>d.status!=='ok'&&!busy.has(d.id)).length,done=goods.filter(d=>d.bought).length;
-  $('count').textContent=goods.length?(s.length===goods.length?`共 ${goods.length} 樣`:`${s.length} / ${goods.length} 樣`)+(done?`,買到 ${done} 樣`:'')+(un?`,${un} 筆等晚上整理`:''):'';
+  $('count').textContent=goods.length?(s.length===goods.length?`共 ${goods.length} 樣`:`${s.length} / ${goods.length} 樣`)+(done?`,買到 ${done} 樣`:'')+(un?`,${un} 筆還在處理`:''):'';
   $('tools').hidden=!goods.length;$('tip').hidden=!goods.length;$('empty').hidden=!!s.length;
   if(!s.length){$('et').textContent=goods.length?'沒有符合的商品':'還沒有必買必吃';$('eb').textContent=goods.length?'換個關鍵字或篩選條件。':'貼上連結或商品名稱,選好截圖,按「收進來」,商品就會列在這裡。'}
 }
