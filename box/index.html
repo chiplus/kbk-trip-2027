@@ -402,7 +402,7 @@ async function run(){
       db.doc(area+'debug/read').set({code:String(e?.code||''),message:String(e?.message||'').slice(0,500),id:d.id,at:Date.now()}).catch(console.error)}
     busy.delete(d.id);draw();
   }
-  running=false;
+  running=false;if($('msg').textContent.includes('正在上傳'))say('都存好了,晚上九點左右會整理好。');
 }
 const patch=(id,v,col='links')=>db.doc(area+col+'/'+id).update(v);
 // 重讀失敗時保留之前讀到的內容
