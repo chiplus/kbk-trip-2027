@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>旅遊收藏</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-title" content="旅遊收藏"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1b1714,#f6efe8);--mut:light-dark(#655c54,#b8aba0);--line:light-dark(#ddd5cd,#40372f);--field:light-dark(#fff,#241e19);--top:light-dark(#f58220,#b9540a);--topink:light-dark(#1b1714,#fff);--blue:light-dark(#1f3fae,#9db4ff);--onblue:light-dark(#fff,#121a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.in{max-width:1000px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--top);color:var(--topink);padding-block:clamp(22px,4vw,44px)}
+h1{margin:0 0 4px;font-size:clamp(32px,6vw,48px);line-height:1.1;font-weight:900}
+header p{margin:0 0 16px}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea,input,select{width:100%;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
+#phone,#pick{border-color:currentColor}
+header textarea{border-color:light-dark(#1b1714,#f6efe8);min-height:104px;display:block;resize:vertical}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:8px;background:transparent;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:#1b1714;color:#fff;border-color:#1b1714}
+.pri{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header .row{margin-top:12px}
+#got{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
+#msg{flex:1 1 220px;font-weight:700}
+#tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:20px 12px}
+#sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mut);padding-bottom:8px}
+#list{list-style:none;margin:0;padding:0 0 60px}
+#list>li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.stamp{width:76px;height:76px;border:3px solid var(--blue);border-radius:50%;color:var(--blue);display:grid;place-content:center;text-align:center;line-height:1.15;outline:1px solid var(--blue);outline-offset:-8px;transform:rotate(-7deg)}
+.stamp b{font-size:20px;font-weight:900}.stamp span{font-size:13px;font-weight:700}
+li.wait .stamp{border-style:dashed;outline:0;color:var(--mut);border-color:var(--mut)}
+h2{margin:0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+li p{margin:4px 0;max-width:68ch;overflow-wrap:anywhere}
+.meta{color:var(--mut);font-size:14px}
+.note{font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
+.act a,.act button{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+li .rate b{margin-right:8px;color:var(--blue)}li .rate a{color:inherit}li .cost{font-weight:700}li .cost b{margin-right:8px;color:var(--blue)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:600px;margin:10px 0 4px}
+.pics button{padding:0;border:0;min-height:0;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--line)}.pics img{display:block;width:100%;height:100%;object-fit:cover}
+#view{width:min(760px,calc(100vw - 24px));padding:12px}#view img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:8px}#view p{margin:10px 4px 0;font-size:14px}#view a{color:var(--blue)}#view .row{margin-top:12px;justify-content:space-between}#view .row .row{margin:0}
+#empty{padding:44px 0 80px;max-width:60ch}#empty h2{margin-bottom:8px}
+dialog{width:min(560px,calc(100vw - 24px));border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog label{display:block;margin-top:12px;font-weight:700;font-size:14px}dialog label>*{font-weight:400;font-size:16px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+dialog .row{margin-top:18px}summary{font-weight:700;cursor:pointer;padding:10px 0}details{margin-top:12px}dialog ol{padding-left:1.4em;margin:8px 0}dialog li{margin:8px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1714;color:#fff;border:1px solid #fff5;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
+#toast button{border-color:#fff8}
+#tabs{display:flex;gap:8px;margin:14px 0}
+#tabs button{flex:0 1 auto;border-color:currentColor}#tabs [aria-pressed=true]{background:#1b1714;color:#fff;border-color:#1b1714}
+#glist{list-style:none;margin:0;padding:8px 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
+#glist .pic{display:grid;place-content:center;aspect-ratio:1;width:100%;border-radius:10px;overflow:hidden;background:light-dark(#fdebd8,#33261a);color:var(--mut);text-align:center;font-weight:700;padding:12px}
+#glist .pic.has{padding:0;background:#fff;display:block}#glist img{display:block;width:100%;height:100%;object-fit:contain}
+#glist h2{font-size:17px;margin-top:10px}#glist .act{gap:0 14px}#glist details{margin:0}#glist summary{color:var(--blue);min-height:44px}#glist .got .pic{opacity:.45}#glist .got h2{text-decoration:line-through}
+li.head{display:flex!important;align-items:baseline;gap:10px;grid-column:1/-1}.head h2{font-size:24px!important;font-weight:900;margin:0!important}.head span{color:var(--mut)}
+#list>li.head{padding:30px 0 12px;border-top:0}#list>li.head+li{border-top:3px solid var(--ink)}#glist .head{border-bottom:3px solid var(--ink);padding:14px 0 8px}
+#glist .cut img{object-fit:cover}
+#tip{margin:0 0 8px;color:var(--mut);max-width:68ch}
+@media(max-width:600px){#glist{grid-template-columns:1fr 1fr;gap:22px 14px}#glist h2{font-size:16px}#tools{grid-template-columns:1fr 1fr}#tools>:first-child{grid-column:1/-1}#list>li{grid-template-columns:62px minmax(0,1fr);gap:12px}.stamp{width:62px;height:62px;outline-offset:-6px}.stamp b{font-size:16px}#list>li>div:last-child{display:contents}#list>li:not(.head)>div:last-child>*{grid-column:1/-1}#list>li:not(.head)>div:last-child>.top{grid-column:2;align-self:center}#list>li:not(.head){row-gap:4px}}
+#trip{border-color:currentColor}
+#gate{min-height:100vh;background:var(--top);color:var(--topink);padding-block:clamp(28px,8vw,72px)}#gate p{max-width:46ch}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:22px 0;padding:0;list-style:none}
+#tiles button{width:100%;aspect-ratio:1;border:0;border-radius:16px;font-size:22px;font-weight:900;color:#1b1714;overflow-wrap:anywhere;padding:10px}#tiles .new{background:none;border:3px dashed currentColor;color:inherit;font-size:18px}
+#gform2{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px;max-width:420px}#gform2 h2{margin:0 0 10px;font-size:22px}#gform2 label{display:block;margin-bottom:12px;font-weight:700}#g-pin{letter-spacing:.5em;font-size:24px;text-align:center}#gmsg{min-height:1.6em;margin:8px 0 0}
+#who{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:700}#who button{border-color:currentColor;min-height:44px}
+</style></head><body>
+<section id="gate"><div class="in"><h1>旅遊收藏</h1><p id="gintro">點自己的小方格,輸入四位數密碼。</p><ul id="tiles"></ul>
+<form id="gform2" hidden><h2 id="gh"></h2><label id="gnl">名字<input id="g-name" maxlength="12" autocomplete="off"></label><label>四位數密碼<input id="g-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+<div class="row"><button class="pri" type="submit" id="gok">進去</button><button type="button" id="gback">返回</button></div></form><p id="gmsg" role="status"></p></div></section>
+<div id="app" hidden><header><div class="in">
+<div id="who"><span id="whon"></span><button id="out">換人</button></div>
+<h1>旅遊收藏</h1>
+<div id="tabs" role="group" aria-label="收藏分類"><button id="t-links" aria-pressed="true">餐廳景點</button><button id="t-goods" aria-pressed="false">必買必吃</button></div>
+<p id="hint">貼上連結,或選 Google 地圖、IG 的截圖,一次可以放很多個。每天晚上九點左右會整理好店名和重點。</p>
+<textarea id="box" aria-label="貼上連結" aria-describedby="hint" placeholder="把連結貼在這裡。連同店名或貼文文字一起貼,會讀得更準。"></textarea>
+<div class="row"><button class="go" id="add" disabled>收進來</button><button id="pick" hidden disabled>選截圖</button><input id="shots" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="選截圖"><div id="msg" role="status">正在連上收藏…</div><button id="trip">行程設定</button><button id="phone">iPhone 分享設定</button></div>
+<p id="got" hidden><span id="gott"></span></p>
+</div></header>
+<main class="in">
+<div id="tools"><input id="q" type="search" placeholder="搜尋店名、地區、備註" aria-label="搜尋"><select id="fd" aria-label="依日期篩選"></select><select id="fc" aria-label="依主題篩選"></select></div>
+<div id="sum"><span id="count"></span></div>
+<p id="tip" hidden>還沒有圖的商品,晚上九點左右會補上。也可以按「換圖片」自己選。</p>
+<ul id="list"></ul><ul id="glist" hidden></ul><input id="gfile" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="換圖片">
+<div id="empty" hidden><h2 id="et"></h2><div id="eb"></div></div>
+</main></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" method="dialog">
+<h2 id="dt">編輯</h2>
+<label>名稱<input id="e-title"></label>
+<div class="two"><label>哪一天<select id="e-day"></select></label><label>主題<select id="e-theme"></select></label></div>
+<label>地區<input id="e-area"></label>
+<label>重點<textarea id="e-summary" rows="3"></textarea></label>
+<label>花費<input id="e-cost" placeholder="例如:一人約 1,500 日圓"></label>
+<label>我的備註<input id="e-note"></label>
+<div class="row"><button class="pri" id="save" type="submit">儲存</button><button type="button" id="cancel">取消</button></div>
+</form></dialog>
+<dialog id="view" aria-label="看大圖"><img id="v-img" alt=""><p id="v-by"></p>
+<div class="row"><span class="row"><button type="button" id="v-prev">上一張</button><button type="button" id="v-next">下一張</button></span><button type="button" id="v-close">關閉</button></div></dialog>
+<dialog id="gdlg" aria-labelledby="gt"><form id="gform" method="dialog">
+<h2 id="gt">編輯商品</h2>
+<label>名稱<input id="g-title"></label>
+<label>當地名稱<input id="g-jp"></label>
+<div class="two"><label>在哪買<select id="g-store"></select></label><label>主題<select id="g-theme"></select></label></div>
+<label>價格<input id="g-price"></label>
+<label>重點<textarea id="g-summary" rows="3"></textarea></label>
+<label>我的備註<input id="g-note"></label>
+<div class="row"><button class="pri" type="submit">儲存</button><button type="button" id="gcancel">取消</button></div>
+</form></dialog>
+<dialog id="tdlg" aria-labelledby="tt2"><form id="tform" method="dialog">
+<h2 id="tt2">行程設定</h2>
+<p>填了之後,會照目的地整理,也能幫你依日期分。還沒決定可以先空著。</p>
+<label>要去哪裡<input id="s-dest" placeholder="例如:日本關西"></label>
+<label>哪幾天、去哪一區,一行一天<textarea id="s-days" rows="6" placeholder="4/1 抵達、難波&#10;4/2 京都&#10;4/3 奈良"></textarea></label>
+<div class="row"><button class="pri" type="submit">儲存</button><button type="button" id="tcancel">取消</button></div>
+</form></dialog>
+<dialog id="help" aria-labelledby="ht"><form id="hform" method="dialog">
+<h2 id="ht">補資料</h2>
+<p>貼上貼文文字或名稱,或選這篇的截圖。截圖一次可以選很多張。</p>
+<label>貼文文字或名稱<textarea id="h-text" rows="4"></textarea></label>
+<div class="row" id="h-imgl"><button type="button" id="h-pick">選截圖(可多選)</button><button type="button" id="h-clear" hidden>清除</button><span id="h-n" role="status"></span><input id="h-img" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden aria-label="選截圖"></div>
+<div class="row"><button class="pri" type="submit">送出</button><button type="button" id="hcancel">取消</button></div>
+</form></dialog>
+<dialog id="setup" aria-labelledby="st">
+<h2 id="st">在 iPhone 上按一下就收藏</h2>
+<p>打開 Google 地圖的店家頁或 IG 貼文,按一下動作按鈕,捷徑會讀畫面上的文字傳過來。不用拷貝,也不用打店名。只要設定一次:</p>
+<ol>
+<li>按下面的「複製描述」。</li>
+<li>打開「捷徑」App,按「+」,把描述整段貼進「描述捷徑」後送出。</li>
+<li>做好後按「編輯」,找到「以 base64 編碼」那格,點右邊的箭頭,確認「斷行」是「無」。</li>
+<li>打開「設定」→「動作按鈕」,選「捷徑」,再選「收藏這個畫面」。沒有動作按鈕的話,到「設定」→「輔助使用」→「觸控」→「背面輕點」→「點兩下」選它。</li>
+<li>打開 Google 地圖的一家店,讓店名留在畫面上,長按動作按鈕試一次。第一次會問幾個權限,請按允許。</li>
+</ol>
+<label>捷徑描述<textarea id="sdesc" rows="6" readonly>請建立名為「收藏這個畫面」的捷徑,不接收任何輸入,截圖不要存到照片。依序執行:
+1. 拍攝截圖。
+2. 從影像擷取文字,影像用第 1 步的截圖。
+3. 把擷取到的文字做 URL 編碼。
+4. 把上一步的結果做 Base64 編碼,斷行設為「無」。
+5. 用「取代文字」把上一步結果裡的 = 全部刪掉,取代的內容留空,不要放空格。
+6. 打開 URL:{LINK}&add- 後面直接接上第 5 步的結果,中間不要有空格。</textarea></label>
+<div class="row"><button class="pri" id="scopy">複製描述</button></div>
+<p>畫面上看得到的文字都會傳過來並存在你自己那一區,整理的人也看得到,所以請在店家頁或貼文上使用,不要在聊天或有個資的畫面按。</p>
+<details><summary>另一種做法:先拷貝連結,再從分享選單傳</summary>
+<p>只要設定一次。按「+」後看到「描述捷徑」輸入框,就用這個做法:</p>
+<ol>
+<li>按下面的「複製描述」。</li>
+<li>打開 iPhone 內建的「捷徑」App,按「+」,把描述整段貼進「描述捷徑」後送出。它問要存到備忘錄還是提醒事項時,都不用選。</li>
+<li>做好後按「編輯」看第一格。如果寫著「從 無位置 接收」,點「無位置」,把「在分享表單中顯示」打開。沒開的話,分享選單裡不會出現這個捷徑。</li>
+<li>看「URL 編碼」那格,後面要是「剪貼板」,不是「捷徑輸入」。</li>
+<li>找到「以 base64 編碼」那格,點右邊的箭頭,確認「斷行」是「無」。不是「無」的話,長一點的連結只會傳到一半。</li>
+<li>「取代 =」那格的淺色「世界」只是提示字,代表沒有填,不用改。</li>
+</ol>
+<label>捷徑描述<textarea id="desc" rows="6" readonly>不要存到備忘錄或提醒事項。請建立名為「存到旅遊收藏」的捷徑,在分享表單中顯示,只接收 URL 和文字。不要使用捷徑輸入,內容一律從剪貼板拿。依序執行:
+1. 把「剪貼板」做 URL 編碼。
+2. 把上一步的結果做 Base64 編碼,斷行設為「無」。
+3. 用「取代文字」把上一步結果裡的 = 全部刪掉,取代的內容留空,不要放空格。
+4. 打開 URL:{LINK}&add- 後面直接接上第 3 步的結果,中間不要有空格。</textarea></label>
+<div class="row"><button class="pri" id="dcopy">複製描述</button></div>
+<p><b>使用時分兩下:</b>在 IG 或 Google 地圖按「分享」,先按「拷貝」(或「複製連結」),再按一次「分享」選「存到旅遊收藏」,就會打開這裡並自動收進來。第一次可能會問能不能讀剪貼板,請按允許。沒有自動出現的話,在橘色框長按、選「貼上」也會直接收。</p>
+</details>
+<div class="row"><button id="pclose">關閉</button></div>
+</dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">復原</button></div>
+<script>
+// 小方格登入和資料存取。資料庫的位置和鑰匙都在網址 # 後面,不寫在這個檔案裡。
+const BOX=(()=>{
+  const $=i=>document.getElementById(i),mk=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+  const ls={get:k=>{try{return JSON.parse(localStorage.getItem('box-'+k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('box-'+k):localStorage.setItem('box-'+k,JSON.stringify(v))}catch{}}};
+  const m=location.hash.match(/k=([a-z0-9-]+)\.([A-Za-z0-9]{20})/),key=m?m[1]+'.'+m[2]:ls.get('key')||'';
+  const [host,secret]=key.split('.'),link=location.origin+location.pathname+'#k='+key;
+  if(key){ls.set('key',key);if(!m)try{history.replaceState(null,'','#k='+key+(location.hash.startsWith('#add-')?'&'+location.hash.slice(1):''))}catch{}}
+  const base=`https://${host}.firebaseio.com/trips/${secret}/kbk-trip/`;
+  async function api(path,method='GET',body){
+    const r=await fetch(base+path+'.json',{method,cache:'no-store',...(body===undefined?{}:{body:JSON.stringify(body)})});
+    if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{code:'unavailable'});return r.json();
+  }
+  const COLORS=['#ffd84d','#9fe0ff','#ffb3c7','#b8ecb0','#d9c2ff','#fff'];
+  let me=null,enter,people={};const ready=new Promise(ok=>enter=ok);
+  const hash=async(id,pin)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode([secret,id,pin].join('|'))))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const msg=t=>$('gmsg').textContent=t;
+
+  // 收藏:本機先放一份,連不上時也看得到
+  let data={},subs=[],seq=0,busy=0,got=false;
+  const snap=(id,v)=>({id,exists:v!=null,data:()=>v==null?undefined:v,metadata:{fromCache:!got}});
+  const fire=()=>subs.forEach(f=>f());
+  const keep=()=>ls.set('data-'+me,data);
+  async function pull(){
+    const at=seq;if(busy)return;
+    const d=await api('items/'+me)||{};if(at!==seq||busy)return;
+    const same=got&&JSON.stringify(d)===JSON.stringify(data);got=true;data=d;if(!same){keep();fire()}
+  }
+  async function write(path,method,v){
+    const [c,id]=path.split('/');seq++;busy++;
+    const old=data[c]?.[id],now=method==='DELETE'?null:method==='PATCH'?{...old,...v}:v;
+    data={...data,[c]:{...data[c]}};if(now)data[c][id]=JSON.parse(JSON.stringify(now));else delete data[c][id];fire();
+    try{await api('items/'+me+'/'+path,method,v);keep()}
+    catch(e){data={...data,[c]:{...data[c]}};if(old)data[c][id]=old;else delete data[c][id];fire();throw e}
+    finally{busy--}
+  }
+  const doc=p=>{const [c,id]=p.split('/');return {id,set:v=>write(p,'PUT',v),update:v=>write(p,'PATCH',v),delete:()=>write(p,'DELETE'),onSnapshot:f=>{const g=()=>f(snap(id,data[c]?.[id]));subs.push(g);g()}}};
+  const db={doc,collection:c=>({doc:i=>doc(c+'/'+i),onSnapshot:f=>{const g=()=>f({docs:Object.entries(data[c]||{}).map(([i,v])=>snap(i,v))});subs.push(g);g()}})};
+
+  // 圖片另外放,捲到才載入
+  const mem=new Map(),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const load=id=>{if(!mem.has(id))mem.set(id,api('pics/'+me+'/'+id).catch(e=>{mem.delete(id);throw e}));return mem.get(id)};
+  const okPic=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+  const show=async im=>{const id=im.dataset.pic;try{const v=await load(id);if(im.dataset.pic!==id)return;if(!okPic(v))throw 0;im.src=v}catch{im.dispatchEvent(new Event('error'))}};
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);show(e.target)}},{rootMargin:'400px'});
+  const setPic=(im,id)=>{im.removeAttribute('src');im.dataset.pic=/^[\w-]+$/.test(id)?id:'none';io.unobserve(im);io.observe(im);return im};
+  const dataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+  const assets={upload:async b=>{const id=newId();await api('pics/'+me+'/'+id,'PUT',await dataUrl(b));return {id}}};
+  const addShots=async(id,a)=>{for(const x of a)await api('shots/'+me+'/'+id+'/'+newId(),'PUT',x)};
+  const moveShots=async(a,b)=>{const v=await api('shots/'+me+'/'+a);if(v){await api('shots/'+me+'/'+b,'PUT',v);await api('shots/'+me+'/'+a,'DELETE')}};
+
+  async function go(id){
+    me=id;ls.set('me',{id,pin:people[id].pin});
+    $('whon').textContent=people[id].name;$('gate').hidden=true;$('app').hidden=false;
+    const c=ls.get('data-'+id);
+    try{await pull()}catch(e){console.error(e);if(!c){$('gate').hidden=false;$('app').hidden=true;msg('連不上收藏,請確認網路再重新整理。');return}data=c;setTimeout(()=>$('msg').textContent='現在連不上,先顯示上次存的內容。',50)}
+    setInterval(()=>{if(document.visibilityState==='visible')pull().catch(()=>{})},30000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull().catch(()=>{})});
+    enter();
+  }
+  let pick=null,wrong=0;
+  function ask(id){
+    pick=id;$('gform2').hidden=false;$('tiles').hidden=true;$('gnl').hidden=!!id;$('g-name').value='';$('g-pin').value='';msg('');
+    $('gh').textContent=id?people[id].name:'新增我的小方格';$('gok').textContent=id?'進去':'建立並進去';$(id?'g-pin':'g-name').focus();
+  }
+  function tiles(){
+    $('gform2').hidden=true;$('tiles').hidden=false;
+    $('tiles').replaceChildren(...Object.entries(people).sort((a,b)=>a[1].at-b[1].at).map(([id,p],i)=>{const b=mk('button',{type:'button',textContent:p.name,onclick:()=>ask(id)});b.style.background=COLORS[i%COLORS.length];return mk('li',{},b)}),mk('li',{},mk('button',{type:'button',className:'new',textContent:'+ 新增我的小方格',onclick:()=>ask(null)})));
+  }
+  $('gback').onclick=()=>{msg('');tiles()};
+  $('out').onclick=()=>{ls.set('me',null);location.reload()};
+  $('gform2').onsubmit=async e=>{
+    e.preventDefault();const pin=$('g-pin').value.trim(),name=$('g-name').value.trim();
+    if(!pick&&!name)return msg('請先填名字。');
+    if(!/^\d{4}$/.test(pin))return msg('密碼要四個數字。');
+    if(!pick&&Object.values(people).some(p=>p.name===name))return msg('這個名字有人用了,換一個。');
+    $('gok').disabled=true;
+    try{
+      if(pick){
+        if(await hash(pick,pin)!==people[pick].pin){if(++wrong%5===0){msg('錯太多次了,等 30 秒再試。');await new Promise(r=>setTimeout(r,30000))}$('g-pin').value='';msg('密碼不對,再試一次。')}
+        else await go(pick);
+      }else{
+        const id='p'+newId(),p={name,pin:await hash(id,pin),at:Date.now()};
+        await api('people/'+id,'PUT',p);people[id]=p;await go(id);
+      }
+    }catch(x){console.error(x);msg('連不上,請再試一次。')}
+    $('gok').disabled=false;
+  };
+  (async()=>{
+    if(!key){$('gintro').textContent='請用朋友傳給你的完整連結打開這個網站。';return}
+    msg('載入中…');
+    try{people=await api('people')||{};ls.set('people',people)}catch(e){console.error(e);people=ls.get('people')||{};if(!Object.keys(people).length)return msg('連不上,請確認網路再重新整理。')}
+    msg('');tiles();
+    const s=ls.get('me');if(s&&people[s.id]&&people[s.id].pin===s.pin)go(s.id);
+  })();
+  window.claude={use:async n=>{await ready;return n==='db'?db:n==='assets'?assets:null}};
+  return {link,setPic,dataUrl,addShots,moveShots};
+})();
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+let DAYS=[],trip={dest:'',days:''};
+const KIND={map:'Google 地圖',ig:'Instagram',web:'網頁',shot:'iPhone 畫面'};
+let db=null,sample=null,lim={images:{maxCount:10}},items=[],loaded=false,edit=null,helpId=null,gone=null,tm=0,tab='links',goods=[],gloaded=false,assets=null,gedit=null,gpic=null,shots=[];
+const busy=new Map(),rows=new Map(),queue=[];let running=false;
+for(const k of ['sdesc','desc'])$(k).value=$(k).value.replace('{LINK}',BOX.link);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const opts=(s,a)=>s.replaceChildren(...a.map(([v,t])=>el('option',{value:v,textContent:t})));
+let dayo=[];
+const STORES=['7-11','全家','LAWSON','超市','藥妝店','唐吉訶德','專賣店','車站機場','其他'];
+const all=(t,a)=>[['',t],...a.map(c=>[c,c])];
+// 主題:清單依這個順序分組;餐廳景點的主題會對應到原本的類型
+const THEMES={links:[['拉麵麵食','美食'],['燒肉牛排','美食'],['串燒炸物','美食'],['海鮮壽司','美食'],['日式料理','美食'],['其他美食','美食'],['美食特輯','美食'],['咖啡甜點','咖啡甜點'],['景點行程','景點'],['購物','購物'],['溫泉','溫泉'],['住宿','住宿'],['交通','交通'],['其他','其他']],
+  goods:[['冰品'],['甜點零食'],['飲料'],['泡麵熟食'],['藥妝保養'],['伴手禮'],['生活用品'],['其他']]};
+const names=k=>THEMES[k].map(x=>x[0]),catOf=x=>(THEMES.links.find(y=>y[0]===x)||[,'其他'])[1];
+const themeOf=d=>names(d.g?'goods':'links').includes(d.theme)?d.theme:d.g?'其他':d.cat==='美食'?'其他美食':(THEMES.links.find(x=>x[1]===d.cat)||['其他'])[0];
+// 依主題排好,每組前面放一個標題;等晚上整理的放最前面
+function grouped(s,k){
+  const out=[],put=(h,a)=>{if(a.length)out.push({id:'h:'+k+h,head:h,n:a.length},...a)};
+  put('等晚上整理',s.filter(d=>d.status!=='ok'));
+  for(const h of names(k))put(h,s.filter(d=>d.status==='ok'&&themeOf(d)===h));
+  return out;
+}
+const headRow=d=>el('li',{className:'head'},el('h2',{textContent:d.head}),el('span',{textContent:d.n+(tab==='goods'?' 樣':' 筆')}));
+function fillFilters(){
+  if(tab==='goods'){opts($('fd'),all('全部店家',STORES));opts($('fc'),all('全部主題',names('goods')))}
+  else{opts($('fd'),[['','全部日期'],...dayo,['none','還沒排']]);opts($('fc'),all('全部主題',names('links')))}
+}
+opts($('e-theme'),names('links').map(c=>[c,c]));opts($('g-store'),STORES.map(c=>[c,c]));opts($('g-theme'),names('goods').map(c=>[c,c]));
+// 行程設定:每個人自己填,存在自己那一份裡
+function applyTrip(){
+  DAYS=String(trip.days||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40).map(x=>{const m=x.match(/^(\S+)\s*(.*)$/);return [m[1],m[2]]});
+  dayo=DAYS.map(([d,t])=>[d,(d+' '+t).trim()]);
+  const a=$('fd').value,b=$('fc').value,c=$('e-day').value;
+  fillFilters();opts($('e-day'),[['','還沒排'],...dayo]);
+  for(const [k,v] of [['fd',a],['fc',b],['e-day',c]])if([...$(k).options].some(o=>o.value===v))$(k).value=v;
+}
+const say=t=>$('msg').textContent=t;
+const dec=s=>{try{return decodeURIComponent(s.replace(/\+/g,' '))}catch{return s}};
+
+// 連結解析:網址本身就看得出來的資訊
+function parse(raw,deep=0){
+  let u;try{u=new URL(raw)}catch{return null}
+  if(!/^https?:$/.test(u.protocol))return null;
+  // 同意頁、驗證頁和轉址頁:真正的連結在參數裡
+  const inner=/^(consent|www)\.google\./.test(u.hostname)&&/^\/(m|ml|save|sorry\/index|url)?$/.test(u.pathname)?u.searchParams.get('continue')||(u.pathname==='/url'&&(u.searchParams.get('q')||u.searchParams.get('url'))):u.hostname==='l.instagram.com'?u.searchParams.get('u'):'';
+  if(inner&&deep<3)return parse(inner,deep+1);
+  u.protocol='https:';
+  const h=u.hostname.replace(/^(www|m)\./,'');
+  for(const k of [...u.searchParams.keys()])if(/^(utm_.*|igsh|igshid|img_index|fbclid|gclid|g_st|g_ep|entry|si)$/.test(k))u.searchParams.delete(k);
+  const r={kind:'web',title:'',lat:null,lng:null,short:false};
+  if(h==='maps.app.goo.gl'||(h==='goo.gl'&&u.pathname.startsWith('/maps'))){r.kind='map';r.short=true}
+  else if(/^maps\.google\./.test(h)||(/^google\./.test(h)&&u.pathname.startsWith('/maps'))){
+    r.kind='map';
+    const m=u.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/),q=u.searchParams.get('q')||u.searchParams.get('query');
+    r.title=m?dec(m[1]):q||'';
+    r.title=r.title.replace(/^place_id:.*/,'').trim();
+    const ll=r.title.match(/^(-?[\d.]+),\s*(-?[\d.]+)$/);if(ll)r.title='';
+    const c=u.href.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/)||u.href.match(/@(-?[\d.]+),(-?[\d.]+)/);
+    if(ll){r.lat=+ll[1];r.lng=+ll[2]}else if(c){r.lat=+c[1];r.lng=+c[2]}
+  }else if(/(^|\.)instagram\.com$/.test(h)||h==='instagr.am'){
+    r.kind='ig';const p=u.pathname.split('/').filter(Boolean);
+    if(p.length===1)r.title='@'+p[0];
+  }
+  r.url=u.href;return r;
+}
+function split(text){
+  // Google 地圖網址可能帶著沒編碼的中文店名和標點,所以放寬
+  const re=/https?:\/\/(?:[\w.-]+\.)?google\.[a-z.]+\/[^\s<>"「」]+|https?:\/\/[^\s<>"'「」()(),。、]+/gi,ms=[...text.matchAll(re)],out=[];
+  ms.forEach((m,i)=>{
+    const p=parse(m[0]);if(!p)return;
+    const from=i?ms[i-1].index+ms[i-1][0].length:0,before=text.slice(from,m.index).trim();
+    const after=i===ms.length-1?text.slice(m.index+m[0].length).trim():'';
+    out.push({...p,hint:(before+'\n'+after).trim().slice(0,3000)});
+  });return out;
+}
+
+function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$('toast').hidden=true;gone=null},8000)}
+const err=e=>{console.error(e);say('存不進去,請再試一次。')};
+
+async function add(){
+  const found=split($('box').value);
+  if(!found.length)return say('沒有看到連結,請貼上 https 開頭的網址。');
+  $('add').disabled=true;let n=0,dup=0;
+  try{
+    const have=new Set([...items,...goods].map(x=>x.url));
+    for(const f of found){
+      if(have.has(f.url)){dup++;continue}
+      have.add(f.url);
+      const ref=db.collection(area+'links').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+      const d={url:f.url,kind:f.kind,short:f.short,title:f.title,hint:f.hint,lat:f.lat,lng:f.lng,cat:'其他',area:'',day:'',summary:'',cost:'',address:'',note:'',status:'wait',why:'',mine:[],at:Date.now()};
+      await ref.set(d);n++;enqueue({id:ref.id,...d});
+    }
+    $('box').value='';
+    say((n?`收了 ${n} 個連結。`:'')+(dup?`${dup} 個之前收過了。`:''));
+  }catch(e){err(e)}
+  $('add').disabled=false;
+}
+async function addImages(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type));if(!list.length)return;
+  let n=0;
+  try{
+    for(const img of list){
+      const ref=db.collection(area+'links').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+      const d={url:'',kind:'shot',short:false,title:'',hint:'',lat:null,lng:null,cat:'其他',area:'',day:'',summary:'',cost:'',address:'',note:'',status:'wait',why:'',mine:[],at:Date.now()};
+      await ref.set(d);n++;enqueue({id:ref.id,...d},{imgs:[img]});
+    }
+    say(`收了 ${n} 張截圖,正在上傳,先不要關掉這一頁。`);
+  }catch(e){err(e)}
+}
+$('pick').onclick=()=>$('shots').click();
+const takeImages=f=>tab==='goods'?addGoodsShots(f):addImages(f);
+$('shots').onchange=()=>{takeImages([...$('shots').files]);$('shots').value=''};
+$('box').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&loaded&&lim.images){e.preventDefault();takeImages(f)}});
+async function addShot(t){
+  const hint=t.trim().slice(0,3000);
+  // 重新整理時不重複收同一個畫面
+  if(items.some(x=>x.kind==='shot'&&x.hint===hint))return say('這個畫面之前收過了。');
+  try{
+    const ref=db.collection(area+'links').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+    const d={url:'',kind:'shot',short:false,title:'',hint,lat:null,lng:null,cat:'其他',area:'',day:'',summary:'',cost:'',address:'',note:'',status:'wait',why:'',mine:[],at:Date.now()};
+    await ref.set(d);say('收到畫面上的文字了。');enqueue({id:ref.id,...d});
+  }catch(e){err(e)}
+}
+function enqueue(d,extra={}){if(busy.has(d.id))return;busy.set(d.id,'排隊上傳中');queue.push([d,extra]);draw();run()}
+async function run(){
+  if(running)return;running=true;
+  while(queue.length){
+    const [d,x]=queue.shift();busy.set(d.id,'上傳中…');draw();
+    try{await later(d,x)}catch(e){console.error(e);
+      const why=e?.code==='image_rejected'?'有截圖讀不進來,可能檔案太大或格式不合,請換一張。':e?.code==='rate_limited'?'現在太忙,晚點再試。':e?.code==='not_granted'?'沒有存成功,再試一次。':'截圖沒有上傳成功,請按「補資料」再試一次。';
+      await miss(d,{status:'fail',why}).catch(err);
+      db.doc(area+'debug/read').set({code:String(e?.code||''),message:String(e?.message||'').slice(0,500),id:d.id,at:Date.now()}).catch(console.error)}
+    busy.delete(d.id);draw();
+  }
+  running=false;
+}
+const patch=(id,v,col='links')=>db.doc(area+col+'/'+id).update(v);
+// 重讀失敗時保留之前讀到的內容
+const miss=(d,v)=>!d.g&&d.status==='ok'&&d.title?(toast(name(d)+':'+v.why+'先保留原本的內容。'),Promise.resolve()):patch(d.id,v,d.g?'goods':'links');
+// 截圖只留在這次開啟的頁面裡,沒讀成功時重試不用再選一次
+const kept=new Map();
+// 這裡不直接讀,先把文字和截圖存好,每天晚上統一整理
+async function later(d,{text='',imgs=[]}={}){
+  const col=d.g?'goods':'links',hint=[d.hint,text].filter(Boolean).join('\n').slice(0,6000);
+  if(imgs.length){
+    const out=[];for(const f of imgs.slice(0,20)){const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();out.push(await BOX.dataUrl(await shrink(im,0,0,im.naturalWidth,im.naturalHeight,1500,.8)));URL.revokeObjectURL(u)}
+    await BOX.addShots(d.id,out);
+  }
+  const some=hint||imgs.length||d.shots;
+  const why=d.url&&/instagram/.test(d.url)&&!some?'IG 不讓外面讀貼文,請按「補資料」加上截圖或貼文文字。':'已存好,晚上九點左右會整理好。';
+  const v={hint,shots:(d.shots||0)+imgs.length};
+  if(d.status==='ok'){v.again=true;toast('收到了,晚上九點左右會再整理一次。')}else{v.status='wait';v.why=why}
+  await patch(d.id,v,col);
+}
+// 一篇介紹好幾家時,每家各存一筆;我的備註每筆都帶著,自己改過內容、或備註沒有新的一筆可以帶過去時,原本那筆留著不刪
+async function splitPlaces(d,places,mine){
+  const key=x=>x.title.replace(/\s/g,'').toLowerCase(),have=new Set(items.filter(x=>x.id!==d.id&&x.status==='ok'&&x.title).map(key));let n=0,dup=0;
+  for(const v of places){
+    if(have.has(key(v))){dup++;continue}
+    have.add(key(v));
+    await db.doc(area+'links/'+newId()).set({url:d.url,kind:d.kind,short:!!d.short,hint:'',lat:null,lng:null,note:d.note||'',...v,part:true,status:'ok',why:'',mine:[],at:(d.at||Date.now())-n/1000});n++;
+  }
+  if(mine.length||(d.note&&!n))await patch(d.id,{...(d.title?{}:{title:places.map(x=>x.title).join('、').slice(0,120),theme:'美食特輯',cat:'美食'}),status:'ok',why:''});else await db.doc(area+'links/'+d.id).delete();
+  say(`這篇有 ${places.length} 個地點,已拆成 ${n} 筆,各自分好主題。`+(dup?`${dup} 個之前收過了。`:''));
+}
+
+const mapUrl=d=>d.kind==='map'?d.url:d.status==='ok'&&(d.address||d.area||d.kind==='shot')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.title+' '+(d.address||d.area)):'';
+const name=d=>d.title||(d.kind==='shot'?'畫面上的地點':d.kind==='ig'?'Instagram 貼文':d.kind==='map'?'Google 地圖地點':(()=>{try{return new URL(d.url).hostname}catch{return '網頁'}})());
+const link=(t,u)=>/^https:\/\//.test(u)?el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}):null;
+const btn=(t,f)=>el('button',{type:'button',textContent:t,onclick:f});
+const pics=BOX.setPic;
+// 介紹用的圖片,點開看大圖;圖片由整理的人補,來源寫在下面
+const credit=p=>link(p.by||'來源',p.src||'')||(p.by||'');
+function picsOf(d){
+  const a=(Array.isArray(d.pics)?d.pics:[]).filter(p=>p?.id).slice(0,3);if(!a.length)return null;
+  const box=el('div',{className:'pics'},...a.map((p,i)=>{const b=btn('',()=>openPic(d,a,i));b.setAttribute('aria-label',`看 ${name(d)} 的第 ${i+1} 張圖`);
+    b.append(pics(el('img',{alt:'',onerror(){b.remove()}}),p.id));return b}));
+  return box;
+}
+// Google 和 Tabelog 的評分,由整理的人查好寫進 rate
+const score=(n,x,u)=>{const t=`${n} ${x.s?Number(x.s).toFixed(n==='Google'?1:2):'查不到評分'}`+(x.n?`(${Number(x.n).toLocaleString()} 則)`:'');return el('p',{className:'rate'},el('b',{},link(t,u||'')||t),x.t||'')};
+const rateText=d=>['g','t'].map(k=>d.rate?.[k]).map((x,i)=>x?`${['Google','Tabelog'][i]} ${x.s||'查不到'}(${x.n||0} 則)${x.t||''}`:'').filter(Boolean).join(' ');
+let vp=null;
+function openPic(d,a,i){vp={d,a,i};pics($('v-img'),a[i].id);$('v-img').alt=`${name(d)} 第 ${i+1} 張`;$('v-by').replaceChildren(`${name(d)},${i+1} / ${a.length}。圖片來源:`,credit(a[i]));if(!$('view').open)$('view').showModal()}
+for(const [b,n] of [['v-prev',-1],['v-next',1]])$(b).onclick=()=>vp&&openPic(vp.d,vp.a,(vp.i+n+vp.a.length)%vp.a.length);
+$('v-close').onclick=()=>$('view').close();$('view').onclick=e=>{if(e.target===$('view'))$('view').close()};$('view').onclose=()=>vp=null;
+function row(d){
+  const b=busy.get(d.id),ok=d.status==='ok',m=mapUrl(d);
+  return el('li',{className:ok?'':'wait'},
+    el('div',{className:'stamp'},el('b',{textContent:d.day||'未排'}),el('span',{textContent:d.cat||'其他'})),
+    el('div',{},el('div',{className:'top'},el('h2',{textContent:name(d)}),
+      el('div',{className:'meta',textContent:[KIND[d.kind],d.area,d.address].filter(Boolean).join(' · ')})),
+      picsOf(d),
+      d.summary?el('p',{textContent:d.summary}):null,
+      d.cost?el('p',{className:'cost'},el('b',{textContent:'花費'}),d.cost):null,
+      d.rate?.g?score('Google',d.rate.g,m):null,d.rate?.t?score('Tabelog',d.rate.t,d.rate.t.u):null,
+      d.note?el('p',{className:'note',textContent:d.note}):null,
+      b?el('p',{className:'meta',textContent:b}):!ok?el('p',{className:'meta',textContent:d.why||'等晚上整理。'}):null,
+      el('div',{className:'act'},d.kind!=='map'&&d.url?link('打開'+KIND[d.kind],d.url):null,m?link('在地圖打開',m):null,
+        b?null:btn(ok?'重新整理內容':'補資料',()=>openHelp(d.id)),btn('編輯',()=>openEdit(d.id)),b?null:btn('移到必買必吃',()=>toGoods(d)),btn('刪除',()=>del(d.id)))));
+}
+function shown(){
+  const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,fc=$('fc').value;
+  return items.filter(d=>(!q||[d.title,d.area,d.address,d.summary,d.cost,rateText(d),d.note,d.hint,d.url].join(' ').toLowerCase().includes(q))&&(!fd||(fd==='none'?!d.day:d.day===fd))&&(!fc||themeOf(d)===fc));
+}
+function sync(L,s,make){
+  const keep=new Set();
+  s.forEach((d,i)=>{const k=JSON.stringify([d,busy.get(d.id)]);let r=rows.get(d.id);
+    if(!r||r.k!==k){const n=d.head?headRow(d):make(d);if(r?.n.isConnected)r.n.replaceWith(n);r={k,n};rows.set(d.id,r)}
+    if(L.children[i]!==r.n)L.insertBefore(r.n,L.children[i]||null);keep.add(r.n)});
+  [...L.children].forEach(n=>keep.has(n)||n.remove());
+}
+function draw(){
+  if(tab==='goods')return drawGoods();
+  if(!loaded)return;
+  const s=shown(),L=$('list');
+  sync(L,grouped(s,'links'),row);
+  const un=items.filter(d=>d.status!=='ok'&&!busy.has(d.id)).length;
+  $('count').textContent=items.length?(s.length===items.length?`共 ${items.length} 筆`:`${s.length} / ${items.length} 筆`)+(un?`,${un} 筆等晚上整理`:''):'';
+  $('tools').hidden=!items.length;$('empty').hidden=!!s.length;
+  if(!s.length){$('et').textContent=items.length?'沒有符合的收藏':'還沒有收藏';
+    $('eb').textContent=items.length?'換個關鍵字或篩選條件。':'先按「行程設定」填要去哪裡,再把 Google 地圖或 IG 的連結貼到上面,就會出現在這裡。'}
+}
+function openEdit(id,v){const d=items.find(x=>x.id===id);if(!d)return;edit=id;for(const k of ['title','day','theme','area','summary','cost','note'])$('e-'+k).value=(v||{...d,theme:themeOf(d)})[k]||'';if(!$('dlg').open)$('dlg').showModal()}
+let picked=[];
+function setPicked(a){picked=a;$('h-n').textContent=a.length?`已選 ${a.length} 張`:'';$('h-clear').hidden=!a.length;$('h-pick').textContent=a.length?'再加截圖':'選截圖(可多選)'}
+const addPicked=f=>setPicked([...picked,...[...f].filter(x=>/^image\//.test(x.type))]);
+$('h-pick').onclick=()=>$('h-img').click();$('h-clear').onclick=()=>setPicked([]);
+$('h-img').onchange=()=>{addPicked($('h-img').files);$('h-img').value=''};
+$('h-text').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&lim.images){e.preventDefault();addPicked(f)}});
+const helpItem=id=>items.find(x=>x.id===id)||goods.find(x=>x.id===id);
+function openHelp(id,t=''){const d=helpItem(id);if(!d)return;helpId=id;$('h-text').value=t;setPicked(kept.get(id)||[]);$('h-imgl').hidden=!lim.images;$('help').showModal()}
+async function del(id){const d=helpItem(id);if(!d)return;try{await db.doc(area+(d.g?'goods/':'links/')+id).delete();gone=d;toast('已刪除「'+name(d)+'」',true)}catch(e){err(e)}}
+$('undo').onclick=async()=>{if(!gone)return;const {id,g,...v}=gone;gone=null;$('toast').hidden=true;try{await db.doc(area+(g?'goods/':'links/')+id).set(v)}catch(e){err(e)}};
+$('form').onsubmit=async e=>{e.preventDefault();const d=items.find(x=>x.id===edit);if(!d)return $('dlg').close();
+  const v={},mine=new Set(d.mine||[]);
+  for(const k of ['title','day','theme','area','summary','cost','note']){const n=$('e-'+k).value.trim();if(n!==((k==='theme'?themeOf(d):d[k])||'')){v[k]=n;if(k!=='note')mine.add(k);if(k==='theme'){v.cat=catOf(n);mine.add('cat')}}}
+  try{if(Object.keys(v).length){if(v.title&&d.status!=='ok'){v.status='ok';v.why='';v.again=true}await patch(edit,{...v,mine:[...mine]})}edit=null;$('dlg').close()}catch(x){err(x);toast('存不進去,請再試一次。')}};
+$('hform').onsubmit=e=>{e.preventDefault();const d=helpItem(helpId),t=$('h-text').value.trim(),imgs=picked;$('help').close();if(d)enqueue(d,{text:t,imgs})};
+$('cancel').onclick=()=>$('dlg').close();$('hcancel').onclick=()=>$('help').close();$('dlg').onclose=()=>edit=null;$('help').onclose=()=>helpId=null;
+$('add').onclick=()=>tab==='goods'?addGoods():add();for(const i of ['q','fd','fc'])$(i).oninput=draw;
+addEventListener('claude:export',e=>{e.detail.setRows('#list',items.map(d=>({名稱:name(d),日期:d.day,主題:themeOf(d),地區:d.area,地址:d.address,重點:d.summary,花費:d.cost,評分:rateText(d),備註:d.note,連結:d.url})));e.detail.setRows('#glist',goods.map(d=>({名稱:gname(d),當地名稱:d.jp,在哪買:d.store,主題:themeOf(d),價格:d.price,重點:d.summary,備註:d.note,買到了:d.bought?'是':'',連結:d.url})))});
+
+// 必買必吃:一篇貼文可能有好幾樣商品,每樣各存一筆
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const blank=v=>({title:'',jp:'',store:'其他',theme:'其他',price:'',summary:'',note:'',url:'',hint:'',img:'',imgFrom:'',imgSrc:'',bought:false,status:'wait',why:'',at:Date.now(),...v});
+const gname=d=>d.title||d.jp||(d.url?'還沒整理的貼文':'還沒整理的截圖');
+const HINT={links:$('hint').textContent,goods:'貼上連結或商品名稱,再選那篇貼文的截圖,可以多選。晚上九點左右會把裡面的商品一樣一樣列出來。'};
+const HOLD={links:$('box').placeholder,goods:'例如 IG 連結,或「7-11 金的冰淇淋」。IG 貼文請一起選截圖。'};
+function setTab(t){
+  if(t!==tab){$('q').value='';tab=t;fillFilters()}
+  const g=t==='goods';
+  $('t-links').setAttribute('aria-pressed',!g);$('t-goods').setAttribute('aria-pressed',g);
+  $('hint').textContent=HINT[t];$('box').placeholder=HOLD[t];$('q').placeholder=g?'搜尋商品、店家、備註':'搜尋店名、地區、備註';
+  $('fd').setAttribute('aria-label',g?'依店家篩選':'依日期篩選');
+  $('list').hidden=g;$('glist').hidden=!g;$('tip').hidden=!g;$('phone').hidden=g;showShots();draw();
+}
+$('t-links').onclick=()=>setTab('links');$('t-goods').onclick=()=>setTab('goods');
+function showShots(){$('pick').textContent=tab==='goods'&&shots.length?`已選 ${shots.length} 張,再加`:'選截圖'}
+function addGoodsShots(f){shots=[...shots,...f.filter(x=>/^image\//.test(x.type))];showShots();if(shots.length)say('選好了就按「收進來」。')}
+async function addGoods(){
+  const text=$('box').value.trim(),found=split(text);
+  if(!text&&!shots.length)return say('先貼上連結或商品名稱,或選截圖。');
+  if(found.length>1&&shots.length)return say('有截圖時,一次放一個連結就好,才知道截圖是哪一篇的。');
+  $('add').disabled=true;const imgs=shots;
+  try{
+    for(const f of found.length?found:[{url:'',hint:text}]){
+      const id=newId(),d=blank({url:f.url,hint:f.hint});
+      await db.doc(area+'goods/'+id).set(d);enqueue({id,g:true,...d},{imgs});
+    }
+    $('box').value='';shots=[];showShots();say(imgs.length?'收到了,正在上傳截圖,先不要關掉這一頁。':'收到了。');
+  }catch(e){err(e)}
+  $('add').disabled=false;
+}
+async function toGoods(d,auto){
+  const imgs=kept.get(d.id)||[],id=newId(),hint=[d.title,d.summary,d.hint].filter(Boolean).join('\n').slice(0,3000),v=blank({url:d.url,hint,note:d.note||'',shots:d.shots||0});
+  try{await db.doc(area+'goods/'+id).set(v);await BOX.moveShots(d.id,id);await db.doc(area+'links/'+d.id).delete();if(auto){if(!document.querySelector('dialog[open]')&&!$('box').value)setTab('goods');say('這篇講的是商品,已放到必買必吃。')}else{setTab('goods');say('已移到必買必吃。')}enqueue({id,g:true,...v},{imgs})}catch(e){err(e)}
+}
+function shrink(im,x,y,w,h,max=700,q=.85){
+  const k=Math.min(1,max/Math.max(w,h)),c=el('canvas',{width:Math.max(1,Math.round(w*k)),height:Math.max(1,Math.round(h*k))}),g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,x,y,w,h,0,0,c.width,c.height);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),'image/jpeg',q));
+}
+function gcard(d){
+  const b=busy.get(d.id),ok=d.status==='ok',q=encodeURIComponent(d.jp||d.title);
+  const pic=el('div',{className:'pic'+(d.img?' has':'')+(d.imgFrom==='shot'?' cut':'')},d.img?pics(el('img',{alt:gname(d),onerror(){this.parentNode.className='pic';this.replaceWith('圖片打不開')}}),d.img):ok?'還沒有圖片':b||'等晚上整理');
+  return el('li',{className:d.bought?'got':''},pic,el('h2',{textContent:gname(d)}),
+    d.jp&&d.jp!==d.title?el('p',{className:'meta',textContent:d.jp}):null,
+    ok?el('p',{className:'meta',textContent:[d.store,d.price].filter(Boolean).join(' · ')}):null,
+    d.summary?el('p',{textContent:d.summary}):null,d.note?el('p',{className:'note',textContent:d.note}):null,
+    !ok&&!b?el('p',{className:'meta',textContent:d.why||'等晚上整理。'}):null,
+    el('div',{className:'act'},ok?btn(d.bought?'取消買到':'買到了',()=>patch(d.id,{bought:!d.bought},'goods').catch(err)):b?null:btn('補資料',()=>openHelp(d.id)),
+      ok?link('看網路圖片','https://www.google.com/search?tbm=isch&q='+q):null,!ok&&d.url?link('看原文',d.url):null,ok?null:btn('刪除',()=>del(d.id))),
+    ok?el('details',{},el('summary',{textContent:'更多'}),el('div',{className:'act'},d.url?link('看原文',d.url):null,d.imgFrom==='web'&&d.imgSrc?link('圖片來源',d.imgSrc):null,
+      assets?btn('換圖片',()=>{gpic=d.id;$('gfile').click()}):null,btn('編輯',()=>openGoods(d.id)),btn('刪除',()=>del(d.id)))):null);
+}
+function drawGoods(){
+  if(!gloaded)return;
+  const q=$('q').value.trim().toLowerCase(),fs=$('fd').value,ft=$('fc').value;
+  const s=goods.filter(d=>(!q||[d.title,d.jp,d.store,d.theme,d.summary,d.note,d.hint].join(' ').toLowerCase().includes(q))&&(!fs||d.store===fs)&&(!ft||themeOf(d)===ft));
+  sync($('glist'),grouped(s,'goods'),gcard);
+  const un=goods.filter(d=>d.status!=='ok'&&!busy.has(d.id)).length,done=goods.filter(d=>d.bought).length;
+  $('count').textContent=goods.length?(s.length===goods.length?`共 ${goods.length} 樣`:`${s.length} / ${goods.length} 樣`)+(done?`,買到 ${done} 樣`:'')+(un?`,${un} 筆等晚上整理`:''):'';
+  $('tools').hidden=!goods.length;$('tip').hidden=!goods.length;$('empty').hidden=!!s.length;
+  if(!s.length){$('et').textContent=goods.length?'沒有符合的商品':'還沒有必買必吃';$('eb').textContent=goods.length?'換個關鍵字或篩選條件。':'貼上連結或商品名稱,選好截圖,按「收進來」,商品就會列在這裡。'}
+}
+const GK=['title','jp','store','theme','price','summary','note'];
+function openGoods(id,v){const d=goods.find(x=>x.id===id);if(!d)return;gedit=id;for(const k of GK)$('g-'+k).value=(v||{...d,theme:themeOf(d)})[k]||'';if(!$('gdlg').open)$('gdlg').showModal()}
+$('gform').onsubmit=async e=>{e.preventDefault();const d=goods.find(x=>x.id===gedit),v={};if(!d)return $('gdlg').close();
+  for(const k of GK){const n=$('g-'+k).value.trim();if(n!==((k==='theme'?themeOf(d):d[k])||''))v[k]=n}
+  try{if(Object.keys(v).length)await patch(d.id,v,'goods');$('gdlg').close()}catch(x){err(x);toast('存不進去,請再試一次。')}};
+$('gcancel').onclick=()=>$('gdlg').close();$('gdlg').onclose=()=>gedit=null;
+$('gfile').onchange=async()=>{const f=$('gfile').files[0],id=gpic;$('gfile').value='';if(!f||!id)return;
+  try{const url=URL.createObjectURL(f),im=new Image();im.src=url;await im.decode();const blob=await shrink(im,0,0,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(url);
+    await patch(id,{img:(await assets.upload(blob)).id,imgFrom:'mine',imgSrc:''},'goods')}catch(e){console.error(e);toast('圖片換不了,請換一張再試。')}};
+fillFilters();
+
+// iPhone 捷徑:#add- 後面是 Base64(URL 編碼後的分享內容)
+let area='',tripok=false,shared='',diag=null,viaPaste=false;
+function unshare(raw){
+  let t=raw,cut=false;
+  try{t=decodeURIComponent(raw)}catch{}
+  if(!/https?(:|%3A)/i.test(t)){
+    const b=t.replace(/[^A-Za-z0-9+/]/g,'');
+    // Base64 預設每 76 字換行,剛好 76 字代表後面被切掉了
+    if(b.length===76||b.length%4===1)cut=true;
+    try{t=new TextDecoder().decode(Uint8Array.from(atob(b.slice(0,b.length%4===1?-1:undefined)),c=>c.charCodeAt(0)))}catch{t=''}
+  }
+  if(/%[0-9a-f]{2}/i.test(t)){
+    const u=t.replace(/%[0-9a-f]?$/i,'');if(u!==t)cut=true;
+    for(let v=u,n=0;n<4;n++){try{t=decodeURIComponent(v);if(n)cut=true;break}catch{v=v.replace(/%[0-9a-f]{2}$/i,'')}}
+  }
+  if(/%[0-9a-f]?$/i.test(t))cut=true;
+  return {t,cut};
+}
+function fromHash(){
+  const at=location.hash.indexOf('&add-');if(at<0)return;
+  const raw=location.hash.slice(at+5),{t,cut}=unshare(raw);
+  try{history.replaceState(null,'',BOX.link)}catch{}
+  const words=!split(t).length&&(t.match(/[\p{L}\p{N}]/gu)||[]).length>=4&&!/\uFFFD.*\uFFFD.*\uFFFD/s.test(t);
+  if(words&&!/^\s*(https?|%)/i.test(t)){$('got').hidden=true;shared=t;if(loaded&&gloaded)takeShared();return}
+  if(cut||!split(t).length){
+    diag={raw:raw.slice(0,4000),text:t.slice(0,2000),len:raw.length,cut,at:Date.now()};
+    say(!raw?'捷徑沒有拿到連結。先在分享選單按「拷貝」,再在上面的框長按、選「貼上」,就會直接收進來。':cut?'分享來的連結只收到一部分,沒有存。先拷貝連結,再在上面的框長按、選「貼上」,就會收完整的。':'分享來的內容裡沒有讀到連結,沒有存。請在上面的框貼上連結。');viaPaste=true;
+    $('got').hidden=false;$('gott').textContent=`實際收到 ${raw.length} 個字:${(t||raw).slice(0,300)}`;
+    if(loaded)saveDiag();return;
+  }
+  $('got').hidden=true;shared=t;if(loaded&&gloaded)takeShared();
+}
+function saveDiag(){const d=diag;diag=null;if(d)db.doc(area+'debug/last').set(d).catch(console.error)}
+function takeShared(){
+  const t=shared;if(!t)return;shared='';setTab('links');
+  if(!split(t).length)return addShot(t);
+  // 同一個分享網址重新整理時,不把已刪除的收藏加回來
+  let last='';try{last=localStorage.getItem('lastShare')||'';localStorage.setItem('lastShare',t)}catch{}
+  const have=new Set([...items,...goods].map(x=>x.url));
+  if(last===t&&split(t).some(f=>!have.has(f.url))){$('box').value=t;return say('這個連結之前收過、後來刪掉了。要再收一次就按「收進來」。')}
+  const draft=$('box').value;$('box').value=t;add().then(()=>{if(!$('box').value)$('box').value=draft});
+}
+addEventListener('hashchange',fromHash);
+// 分享沒傳成功時,貼上就直接收,不用再按一次按鈕
+$('box').addEventListener('paste',()=>{if(viaPaste)setTimeout(()=>{if(loaded&&!$('add').disabled&&split($('box').value).length){viaPaste=false;$('got').hidden=true;add()}})});
+$('trip').onclick=()=>{$('s-dest').value=trip.dest||'';$('s-days').value=trip.days||'';$('tdlg').showModal()};$('tcancel').onclick=()=>$('tdlg').close();
+const saveTrip=async v=>{trip={...trip,...v};applyTrip();draw();await db.doc(area+'settings/trip').set(trip)};
+$('tform').onsubmit=async e=>{e.preventDefault();if(!tripok)return toast('還在連上收藏,請稍等再存。');try{await saveTrip({dest:$('s-dest').value.trim().slice(0,60),days:$('s-days').value.trim().slice(0,2000)});$('tdlg').close();toast('行程設定存好了。')}catch(x){err(x);toast('存不進去,請再試一次。')}};
+$('phone').onclick=()=>$('setup').showModal();$('pclose').onclick=()=>$('setup').close();
+for(const [b,f] of [['scopy','sdesc'],['dcopy','desc']])$(b).onclick=async()=>{try{await navigator.clipboard.writeText($(f).value);$(b).textContent='已複製'}catch{$(f).focus();$(f).select()}};
+
+// 網站更新重新載入時,保留打到一半的內容
+const hot=self.claude?.hot;let back=null;
+hot?.snapshot?.(()=>({tab,gedit,gv:gedit&&Object.fromEntries(GK.map(k=>[k,$('g-'+k).value])),box:$('box').value,q:$('q').value,fd:$('fd').value,fc:$('fc').value,edit,ev:edit&&Object.fromEntries(['title','day','theme','area','summary','cost','note'].map(k=>[k,$('e-'+k).value])),helpId,ht:$('h-text').value,tv:$('tdlg').open?[$('s-dest').value,$('s-days').value]:null}));
+const restore=s=>{if(!s)return;if(s.tab)setTab(s.tab);for(const k of ['box','q','fd','fc'])if(s[k])$(k).value=s[k];back=s;draw();reopen();if(s.tv){[$('s-dest').value,$('s-days').value]=s.tv;$('tdlg').showModal()}};
+const reopen=()=>{if(!back||!loaded||!gloaded)return;if(back.gedit)openGoods(back.gedit,back.gv);else if(back.edit)openEdit(back.edit,back.ev);else if(back.helpId)openHelp(back.helpId,back.ht);back=null};
+hot?.ready?hot.ready(restore):restore(hot?.data);
+
+async function start(){
+  const c=self.claude;
+  if(!c?.use)return say('收藏打不開,請重新整理。');
+  const slow=setTimeout(()=>say('連線有點久,請確認有網路。'),10000);
+  c.use('sample').then(async s=>{sample=s;if(s)lim=await s.limits().catch(()=>({}))||{};$('pick').hidden=!lim.images}).catch(console.error);
+  c.use('assets').then(a=>{assets=a;rows.clear();draw()}).catch(console.error);
+  try{db=await c.use('db')}catch(e){console.error(e)}
+  if(!db){clearTimeout(slow);return say('收藏打不開,請重新整理。')}
+  // 先讀到行程日期再讀清單,編輯時才不會漏掉日期
+  await new Promise(ok=>db.doc(area+'settings/trip').onSnapshot(s=>{trip={dest:'',days:'',...(s.exists?s.data():{})};tripok=true;applyTrip();draw();ok()},e=>{console.error(e);ok()}));
+  db.collection(area+'goods').onSnapshot(s=>{
+    goods=s.docs.map(x=>({id:x.id,g:true,...x.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(!gloaded){gloaded=true;reopen();if(shared&&loaded)takeShared()}
+    if(tab==='goods')draw();
+  },e=>{console.error(e);gloaded=true;if(shared&&loaded)takeShared();if(tab==='goods')say('必買必吃讀取失敗,請重新整理。')});
+  db.collection(area+'links').onSnapshot(s=>{
+    items=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(!loaded){loaded=true;clearTimeout(slow);if(!shared&&!diag)say('');$('add').disabled=$('pick').disabled=false;reopen();if(shared&&gloaded)takeShared();saveDiag()}
+    draw();
+  },e=>{clearTimeout(slow);console.error(e);say('收藏讀取失敗,請重新整理。')});
+}
+applyTrip();fromHash();start();
+}
+</script></body></html>

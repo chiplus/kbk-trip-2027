@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
-  if (u.pathname.includes('/nearby/')) return; // 附近必買有自己的離線檔,不要混進來
+  if (/\/(nearby|box)\//.test(u.pathname)) return; // 附近必買和收藏小方格是另外的網站,不要混進來
   if (r.mode === 'navigate') { // 有網路就拿最新的,沒網路用存好的
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return res; })
       .catch(() => caches.match('index.html')));
